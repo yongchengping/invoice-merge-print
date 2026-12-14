@@ -1,0 +1,8 @@
+* text=auto
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+LICENSE -text
+licenses/*.txt -text
+vendor/artifex/mupdf-revisions.json -text
+*.png binary
+*.ico binary
