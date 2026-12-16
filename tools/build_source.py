@@ -7,7 +7,7 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_NAME = "InvoiceMergePrint-1.0.1-source.zip"
+SOURCE_NAME = "InvoiceMergePrint-1.0.2-source.zip"
 
 UPSTREAM = {
     'vendor/artifex/PyMuPDF-1.24.11.tar.gz': '6e45e57f14ac902029d4aacf07684958d0e58c769f47d9045b2048d0a3d20155',
@@ -16,15 +16,15 @@ UPSTREAM = {
     'LICENSE': '0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0',
 }
 FILES = (
-    'app.py', 'i18n.py', 'desktop_ui.py', 'invoice_core.py', 'updates.py', '.gitignore', '.gitattributes',
-    'README.md', 'README_EN.md', 'TERMS.md', 'PRIVACY.md', 'BUILD.md', 'THIRD_PARTY.md',
+    'app.py', 'i18n.py', 'desktop_ui.py', 'invoice_core.py', 'shortcuts.py', 'updates.py', '.gitignore', '.gitattributes',
+    'README.md', 'README_EN.md', 'TERMS.md', 'PRIVACY.md', 'BUILD.md', 'THIRD_PARTY.md', 'SOURCES.md',
     'build.spec', 'requirements.txt', 'requirements-dev.txt', '启动.bat', '构建EXE.bat', '生成商店安装包.bat',
     'assets/icon.png', 'assets/icon.ico', 'tools/make_icon.py', 'tools/make_store_assets.py',
     'tools/make_samples.py', 'tools/build_source.py', 'docs/UPDATE.md',
     'store/Package.appxmanifest', 'store/build_msix.ps1', 'store/latest.example.json',
-    'store/README.md', 'store/微软商店提交指南.md', 'store/privacy.html', 'store/terms.html',
+    'store/README.md', 'store/listings.json', 'store/微软商店提交指南.md', 'store/privacy.html', 'store/terms.html',
     'tests/test_core.py', 'tests/test_store.py', 'tests/test_ui_helpers.py', 'tests/test_updates.py',
-    'tests/test_workspace.py', 'tests/test_source.py',
+    'tests/test_workspace.py', 'tests/test_source.py', 'tests/test_shortcuts.py', 'tests/test_listings.py',
     *('licenses/' + n + '.txt' for n in ('Python', 'Tcl-Tk', 'Pillow', 'pywin32', 'Pythonwin', 'win32com', 'PyInstaller')),
     *('store/Assets/' + n + '.png' for n in ('StoreLogo', 'Square44x44Logo', 'Square71x71Logo',
                                           'Square150x150Logo', 'Square310x310Logo', 'Wide310x150Logo')),
