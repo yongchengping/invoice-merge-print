@@ -30,8 +30,8 @@ class SourceTests(unittest.TestCase):
             self.assertNotIn('..', Path(name).parts)
             if not name.endswith('.tar.gz'):
                 self.assertTrue((ROOT / name).is_file(), name)
-        for name in ('app.py', 'shortcuts.py', 'LICENSE', 'build.spec', 'tools/make_samples.py',
-                     'store/build_msix.ps1', 'store/listings.json'):
+        for name in ('app.py', 'shortcuts.py', 'translations_data.py', 'LICENSE', 'build.spec',
+                     'tools/make_samples.py', 'store/build_msix.ps1', 'store/listings.json'):
             self.assertIn(name, release.FILES)
         # The version manifest is self-referential; main always serves its latest copy.
         self.assertNotIn('SOURCES.md', release.FILES)

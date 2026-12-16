@@ -134,6 +134,40 @@ class ParserTests(unittest.TestCase):
         _, _, _, warning = core.parse_invoice_text(text)
         self.assertIn("多张", warning)
 
+    def test_glued_number_and_date_from_visual_sorting(self):
+        # 视觉排序后，标签先出现，20 位号码后直接粘着 4 位年份。
+        text = (
+            "电子发票（普通发票） 开票日期: 发票号码: "
+            "26322000007141925596" "2026年08月29日 "
+            "价税合计（大写）壹佰伍拾圆整（小写）¥150.00"
+        )
+        no, date, amount, _ = core.parse_invoice_text(text)
+        self.assertEqual(no, "26322000007141925596")
+        self.assertEqual(date, "2026-08-29")
+        self.assertEqual(amount, Decimal("150.00"))
+
+    def test_reordered_chinese_date_and_fill_date_label(self):
+        _, date, _, _ = core.parse_invoice_text("开票日期:2025年08月日18 价税合计（小写）¥88.00")
+        self.assertEqual(date, "2025-08-18")
+        _, date, _, _ = core.parse_invoice_text("航空运输电子客票行程单 填开日期：2026年09月15日")
+        self.assertEqual(date, "2026-09-15")
+
+    def test_merge_uses_raw_order_only_to_fill_missing_fields(self):
+        primary = ("", "2026-01-06", Decimal("1.00"), "")
+        fallback = ("24312000000123456789", "", None, "")
+        self.assertEqual(
+            core._merge_parse_results(primary, fallback),
+            ("24312000000123456789", "2026-01-06", Decimal("1.00"), ""),
+        )
+
+    def test_itinerary_cny_total_and_toll_invoice_amount(self):
+        _, _, amount, _ = core.parse_invoice_text(
+            "航空运输电子客票行程单 填开日期：2026年09月15日 合计 CNY100.00 CNY6.00 CNY106.00"
+        )
+        self.assertEqual(amount, Decimal("106.00"))
+        _, _, amount, _ = core.parse_invoice_text("通行费电子行程单 发票金额：12.34")
+        self.assertEqual(amount, Decimal("12.34"))
+
     def test_page_amount_formats(self):
         self.assertEqual(
             core.format_page_amount(Decimal("0"), 0, 0), "—"
@@ -194,6 +228,44 @@ class PdfTests(unittest.TestCase):
             core.load_pdf(path, "wrong")
         invoices = core.load_pdf(path, "123456")
         self.assertEqual(invoices[0].amount, Decimal("1130.00"))
+
+    def test_load_scrambled_text_blocks_like_real_export(self):
+        path = self.path("wps_split_blocks.pdf")
+        doc = fitz.open()
+        page = doc.new_page(width=700, height=397)
+        # 模拟 WPS 导出的真实电子发票：先写入数值，再写入标签，默认内容顺序错位。
+        page.insert_text((192, 24), "电子发票（普通发票）", fontsize=20, fontname="china-s")
+        page.insert_text((482, 38), "24312000000123456789", fontsize=9, fontname="china-s")
+        page.insert_text((482, 55), "2026年08月28日", fontsize=9, fontname="china-s")
+        page.insert_text((447, 284), "¥130.45", fontsize=11, fontname="china-s")
+        page.insert_text((438, 38), "发票号码：", fontsize=9, fontname="china-s")
+        page.insert_text((438, 55), "开票日期：", fontsize=9, fontname="china-s")
+        page.insert_text((407, 285), "（小写）", fontsize=9, fontname="china-s")
+        page.insert_text((48, 285), "价税合计（大写）", fontsize=9, fontname="china-s")
+        page.insert_text((178, 283), "壹佰叁拾圆肆角伍分", fontsize=9, fontname="china-s")
+        doc.save(path)
+        raw = page.get_text("text")
+        doc.close()
+        self.assertEqual(core.extract_invoice_no(core.normalize_text(raw).replace(" ", "").replace("\n", "")), "")
+        invoice = core.load_pdf(path)[0]
+        self.assertEqual(invoice.invoice_no, "24312000000123456789")
+        self.assertEqual(invoice.invoice_date, "2026-08-28")
+        self.assertEqual(invoice.amount, Decimal("130.45"))
+
+    def test_rotated_invoice_pages(self):
+        for rotation in (90, 180, 270):
+            with self.subTest(rotation=rotation):
+                path = self.path("rotated_%d.pdf" % rotation)
+                make_pdf(path, [invoice_lines("24312000000123456789", "2026年01月06日", "1,130.00")])
+                doc = fitz.open(path)
+                doc[0].set_rotation(rotation)
+                rotated = self.path("rotated_saved_%d.pdf" % rotation)
+                doc.save(rotated)
+                doc.close()
+                invoice = core.load_pdf(rotated)[0]
+                self.assertEqual(invoice.invoice_no, "24312000000123456789")
+                self.assertEqual(invoice.invoice_date, "2026-01-06")
+                self.assertEqual(invoice.amount, Decimal("1130.00"))
 
     def test_duplicate_by_invoice_number(self):
         path1 = self.path("a.pdf")

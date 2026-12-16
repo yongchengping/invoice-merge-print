@@ -90,7 +90,7 @@ class ConfigMigrationTests(unittest.TestCase):
         self.assertEqual(config["language"], i18n.LANGUAGE_EN)
 
     def test_invalid_language(self):
-        self.write({"language": "de"})
+        self.write({"language": "xx"})
         config = app.load_config()
         self.assertEqual(config["language"], "auto")
 

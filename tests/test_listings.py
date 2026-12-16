@@ -37,7 +37,7 @@ class StoreListingsTests(unittest.TestCase):
                 self.assertIn('AGPL', desc)
                 self.assertIn('AGPL-3.0-only', terms)
                 self.assertIn(source, terms)
-                self.assertIn('1.0.2', terms)
+                self.assertIn(app.APP_VERSION, terms)
                 self.assertNotIn('{SOURCE}', desc + terms)
                 self.assertNotIn('TODO', (desc + terms).upper())
 
