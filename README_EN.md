@@ -1,6 +1,6 @@
 # Invoice Merge & Print
 
-A Windows desktop utility that merges **two PDF invoices onto one sheet** (top/bottom, left/right, or one per page), recognizes and totals invoice amounts, checks for duplicates, and prints directly to a selected printer. Supports A4/A5/B5/Letter/Legal and Simplified Chinese/English.
+A Windows desktop utility that merges **two PDF invoices onto one sheet** (top/bottom, left/right, or one per page), recognizes and totals invoice amounts, checks for duplicates, and prints directly to a selected printer. Supports A4/A5/B5/Letter/Legal and nine interface languages: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian, Spanish, French and German.
 
 All PDFs are processed locally. Nothing is uploaded and original files are never modified.
 
@@ -8,11 +8,11 @@ All PDFs are processed locally. Nothing is uploaded and original files are never
 
 ## Source and licensing
 
-The application is licensed under [GNU AGPL v3 only](LICENSE). The full release archive `InvoiceMergePrint-1.0.2-source.zip` includes PyMuPDF and MuPDF source. Microsoft Store listing descriptions are available in nine languages: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian, Spanish, French and German. It is available separately from the installer. See [build instructions](BUILD.md) and [third-party notices](THIRD_PARTY.md). About → Open source displays the licenses offline.
+The application is licensed under [GNU AGPL v3 only](LICENSE). The full release archive `InvoiceMergePrint-1.0.3-source.zip` includes PyMuPDF and MuPDF source. Microsoft Store listing descriptions are available in nine languages: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian, Spanish, French and German. It is available separately from the installer. See [build instructions](BUILD.md) and [third-party notices](THIRD_PARTY.md). About → Open source displays the licenses offline.
 
 ## Quick start
 
-1. Run **`发票合并打印助手.exe`** (the UI supports English and Simplified Chinese).
+1. Run **`发票合并打印助手.exe`** (the UI supports nine languages).
 2. Click **“+ Add PDFs”** to select one or more PDFs, or **“Add folder”** to import a folder.
 3. The app reads the invoice number, date, and total amount, then shows:
    - total amount of all recognized invoices

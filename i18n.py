@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""界面多语言支持：简体中文 / English。
+"""九语言界面支持：简中、繁中、英文、日文、韩文、俄文、西文、法文、德文。
 
-英文模式下，静态界面文字由 translate_widgets() 统一替换；
+静态界面文字由 translate_widgets() 和非中文词典统一替换；
 动态文字（状态栏、对话框消息、金额栏等）在代码中通过 t()/td() 获取。
 """
 
@@ -10,10 +10,33 @@ import locale
 import re
 import sys
 
+from translations_data import DYNAMIC_TRANSLATIONS, HELP_TEXTS, TRANSLATIONS
+
 LANG = "zh"
 LANGUAGE_AUTO = "auto"
 LANGUAGE_ZH = "zh"
+LANGUAGE_ZH_TW = "zh-TW"
 LANGUAGE_EN = "en"
+LANGUAGE_JA = "ja"
+LANGUAGE_KO = "ko"
+LANGUAGE_RU = "ru"
+LANGUAGE_ES = "es"
+LANGUAGE_FR = "fr"
+LANGUAGE_DE = "de"
+# (配置代码, 菜单中显示的母语名称)
+LANGUAGES = (
+    (LANGUAGE_ZH, "简体中文"),
+    (LANGUAGE_ZH_TW, "繁體中文"),
+    (LANGUAGE_EN, "English"),
+    (LANGUAGE_JA, "日本語"),
+    (LANGUAGE_KO, "한국어"),
+    (LANGUAGE_RU, "Русский"),
+    (LANGUAGE_ES, "Español"),
+    (LANGUAGE_FR, "Français"),
+    (LANGUAGE_DE, "Deutsch"),
+)
+SUPPORTED_LANGUAGES = tuple(code for code, _ in LANGUAGES)
+SUPPORTED_CODES = (LANGUAGE_AUTO,) + SUPPORTED_LANGUAGES
 
 EN = {
     "不能覆盖原始发票，请另选文件名。": "Choose another file name to keep the source invoice intact.",
@@ -494,28 +517,58 @@ HELP_ZH = """【使用步骤】
 · 所有 PDF 只在本机处理，不会上传网络；原始发票文件不会被修改。"""
 
 
+def normalize_language(language):
+    """把配置值或系统区域代码映射到九种界面语言之一。"""
+    code = str(language or "").strip().replace("_", "-").lower()
+    if code in ("auto", ""):
+        return LANGUAGE_AUTO
+    if code in ("zh", "zh-cn", "zh-hans", "zh-hans-cn", "zh-sg"):
+        return LANGUAGE_ZH
+    if code in ("zh-tw", "zh-hk", "zh-mo", "zh-hant", "zh-hant-tw", "zh-hant-hk"):
+        return LANGUAGE_ZH_TW
+    primary = code.split("-")[0]
+    return {"en": LANGUAGE_EN, "ja": LANGUAGE_JA, "ko": LANGUAGE_KO,
+            "ru": LANGUAGE_RU, "es": LANGUAGE_ES, "fr": LANGUAGE_FR,
+            "de": LANGUAGE_DE}.get(primary, LANGUAGE_AUTO)
+
+
+def is_supported_language(language):
+    return language in SUPPORTED_CODES
+
+
 def detect_language():
+    """跟随 Windows 首选界面语言；其他系统回退到英文。"""
     if sys.platform == "win32":
         try:
-            lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF
-            if lang_id == 0x04:
+            lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0xFFFF
+            # 中文必须保留完整 LANGID，才能区分简中与繁中。
+            if lang_id in (0x0804, 0x1004):
                 return LANGUAGE_ZH
-            return LANGUAGE_EN
+            if lang_id in (0x0404, 0x0C04, 0x1404, 0x7C04):
+                return LANGUAGE_ZH_TW
+            return {0x09: LANGUAGE_EN, 0x11: LANGUAGE_JA, 0x12: LANGUAGE_KO,
+                    0x19: LANGUAGE_RU, 0x0A: LANGUAGE_ES, 0x0C: LANGUAGE_FR,
+                    0x07: LANGUAGE_DE}.get(lang_id & 0x3FF, LANGUAGE_EN)
         except Exception:
             pass
     try:
         code = (locale.getdefaultlocale()[0] or "").lower()
     except Exception:
         code = ""
-    return LANGUAGE_ZH if code.startswith("zh") else LANGUAGE_EN
+    normalized = normalize_language(code)
+    if normalized == LANGUAGE_ZH_TW or normalized == LANGUAGE_ZH:
+        return normalized
+    return normalized if normalized != LANGUAGE_AUTO else LANGUAGE_EN
 
 
 def set_language(language):
     global LANG
-    if language == LANGUAGE_ZH:
-        LANG = LANGUAGE_ZH
-    elif language == LANGUAGE_EN:
-        LANG = LANGUAGE_EN
+    if language == LANGUAGE_AUTO:
+        LANG = detect_language()
+        return
+    normalized = normalize_language(language)
+    if normalized in SUPPORTED_LANGUAGES:
+        LANG = normalized
     else:
         LANG = detect_language()
 
@@ -528,38 +581,69 @@ def is_english():
     return LANG == LANGUAGE_EN
 
 
-def t(text):
+def is_chinese():
+    return LANG in (LANGUAGE_ZH, LANGUAGE_ZH_TW)
+
+
+def is_compact_layout():
+    """非中文界面使用更紧凑的英文式控件宽度与标签。"""
+    return not is_chinese()
+
+
+def _table():
+    if LANG == LANGUAGE_ZH:
+        return {}
     if LANG == LANGUAGE_EN:
-        return EN.get(text, text)
-    return text
+        return EN
+    return TRANSLATIONS.get(LANG, {})
+
+
+def t(text):
+    if LANG == LANGUAGE_ZH:
+        return text
+    table = _table()
+    if text in table:
+        return table[text]
+    # 罕见技术消息尚未本地化时回退英文，绝不把中文原文混入非中文界面。
+    return EN.get(text, text)
 
 
 def td(text):
     """翻译动态文字：先查完整字符串，再用规则处理含数字/文件名的提示。"""
-    if LANG != LANGUAGE_EN or not text:
+    if LANG == LANGUAGE_ZH or not text:
         return text
-    exact = EN.get(text)
+    table = _table()
+    exact = table.get(text)
     if exact is not None:
         return exact
     result = text
-    for pattern, replacement in DYNAMIC_PATTERNS:
+    english_replacements = [replacement for _, replacement in DYNAMIC_PATTERNS]
+    replacements = english_replacements if LANG == LANGUAGE_EN else DYNAMIC_TRANSLATIONS.get(LANG, english_replacements)
+    for index, (pattern, _) in enumerate(DYNAMIC_PATTERNS):
+        replacement = replacements[index] if index < len(replacements) else english_replacements[index]
         result = pattern.sub(replacement, result)
-    result = (
-        result.replace("；", "; ")
-        .replace("。", ".")
-        .replace("，", ", ")
-    )
+    if LANG == LANGUAGE_EN:
+        result = (
+            result.replace("；", "; ")
+            .replace("。", ".")
+            .replace("，", ", ")
+        )
     return result
 
 
 def help_text():
-    return HELP_EN if LANG == LANGUAGE_EN else HELP_ZH
+    if LANG == LANGUAGE_ZH:
+        return HELP_ZH
+    if LANG == LANGUAGE_EN:
+        return HELP_EN
+    return HELP_TEXTS.get(LANG, HELP_EN)
 
 
 def translate_widgets(root):
     """把窗口中所有静态 text / Treeview 表头 / Notebook 标签翻译成当前语言。"""
-    if LANG != LANGUAGE_EN:
+    if LANG == LANGUAGE_ZH:
         return
+    table = _table()
     try:
         children = root.winfo_children()
     except Exception:
@@ -569,7 +653,9 @@ def translate_widgets(root):
             if "text" in widget.keys():
                 value = widget.cget("text")
                 if isinstance(value, str) and value:
-                    replacement = EN.get(value)
+                    replacement = table.get(value)
+                    if replacement is None and value not in table:
+                        replacement = EN.get(value)
                     if replacement is not None:
                         widget.configure(text=replacement)
         except Exception:
@@ -578,13 +664,15 @@ def translate_widgets(root):
             if widget.winfo_class() == "Treeview":
                 for column in widget["columns"]:
                     title = widget.heading(column, "text")
-                    if title in EN:
-                        widget.heading(column, text=EN[title])
+                    replacement = table.get(title, EN.get(title))
+                    if replacement is not None:
+                        widget.heading(column, text=replacement)
             elif widget.winfo_class() == "TNotebook":
                 for tab in widget.tabs():
                     title = widget.tab(tab, "text")
-                    if title in EN:
-                        widget.tab(tab, text=EN[title])
+                    replacement = table.get(title, EN.get(title))
+                    if replacement is not None:
+                        widget.tab(tab, text=replacement)
         except Exception:
             pass
         translate_widgets(widget)

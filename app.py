@@ -12,6 +12,7 @@ import json
 import os
 import queue
 import re
+import subprocess
 import sys
 import tempfile
 import threading
@@ -51,7 +52,7 @@ from desktop_ui import (
 
 
 APP_NAME = "发票合并打印助手"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 CONFIG_DIR = os.path.join(
     os.environ.get("APPDATA", os.path.expanduser("~")), "InvoicePrintAssistant"
 )
@@ -133,6 +134,33 @@ def resource_path(relative):
     return os.path.join(base, relative)
 
 
+def _relaunch_environment(environ=None):
+    """清除当前 PyInstaller 实例的临时目录变量，供语言切换启动新实例。
+
+    PyInstaller 单文件程序会把旧实例的 _PYI_* / _MEI 临时路径写入环境；
+    子进程若继承这些值，会在旧实例退出后找不到内嵌 Python 或 Tcl/Tk。
+    """
+    result = dict(os.environ if environ is None else environ)
+    for key in list(result):
+        if key.startswith("_PYI_") or key in ("_MEIPASS2", "TCL_LIBRARY", "TK_LIBRARY", "TIX_LIBRARY"):
+            result.pop(key, None)
+    return result
+
+
+def _relaunch_command():
+    if getattr(sys, "frozen", False):
+        return [sys.executable] + list(sys.argv[1:])
+    return [sys.executable, os.path.abspath(__file__)] + list(sys.argv[1:])
+
+
+def _spawn_relaunch():
+    return subprocess.Popen(
+        _relaunch_command(),
+        env=_relaunch_environment(),
+        close_fds=True,
+    )
+
+
 def load_config():
     config = dict(DEFAULT_CONFIG)
     try:
@@ -162,8 +190,7 @@ def load_config():
         elif key == "language":
             config[key] = (
                 value
-                if value in (i18n.LANGUAGE_AUTO, i18n.LANGUAGE_ZH, i18n.LANGUAGE_EN)
-                else default
+                if i18n.is_supported_language(value) else default
             )
         elif key == "orientation":
             config[key] = value if value in ("portrait", "landscape") else default
@@ -907,6 +934,24 @@ TERMS_TEXT_EN = """Terms of Use (summary)
 6. Sample invoices are fictional and must not be used for reimbursement or accounting."""
 
 
+PRIVACY_TEXT_ZH_TW = r"""發票合併列印助手隱私說明
+
+1. PDF 只在本機處理，不會上傳給發布者。應用不收集遙測數據。
+2. 本機偏好保存在 %APPDATA%\InvoicePrintAssistant\config.json，包括上次使用的目錄。
+3. Windows 負責列印。備用列印可能在 %TEMP% 留下合併 PDF，異常日誌可能含本機檔案路徑。列印完成後可自行刪除。
+4. 商店版由 Microsoft Store 更新。獨立版僅在設定更新來源後查詢版本資訊。
+5. 如需聯繫發布者，請查看商店頁的支援資訊。"""
+
+TERMS_TEXT_ZH_TW = """用戶協議（簡要）
+
+1. 本軟體按「現狀」提供，用於輔助整理和列印發票；請在報銷／入帳前自行核對金額、發票號碼和版式。
+2. 軟體不提供財務、稅務或法律意見；因使用本軟體產生的任何財務後果由使用者自行承擔。
+3. 請僅處理你有權使用的發票檔案，並遵守公司財務制度及當地法律法規。
+4. 軟體為離線工具，不保證第三方 PDF 的識別結果始終準確；圖片型發票需人工補錄。
+5. 本應用採用 GNU AGPL v3，許可全文見「開源許可」。本說明不限制該許可賦予的權利。
+6. 示例發票為虛構，不得用於報銷、入帳或任何真實業務。"""
+
+
 # 影响范围：仅关于与法律信息窗口。离线显示许可，不访问网络或用户文件。
 def open_source_notices():
     names = ["THIRD_PARTY.md", "LICENSE"]
@@ -1040,7 +1085,7 @@ class AboutDialog(tk.Toplevel):
             command=lambda: LegalTextDialog(
                 self,
                 i18n.t("隐私说明"),
-                PRIVACY_TEXT_EN if i18n.is_english() else PRIVACY_TEXT_ZH,
+                PRIVACY_TEXT_EN if not i18n.is_chinese() else (PRIVACY_TEXT_ZH_TW if i18n.current_language() == i18n.LANGUAGE_ZH_TW else PRIVACY_TEXT_ZH),
             ),
         ).pack(side=tk.LEFT)
         ttk.Button(
@@ -1049,7 +1094,7 @@ class AboutDialog(tk.Toplevel):
             command=lambda: LegalTextDialog(
                 self,
                 i18n.t("用户协议"),
-                TERMS_TEXT_EN if i18n.is_english() else TERMS_TEXT_ZH,
+                TERMS_TEXT_EN if not i18n.is_chinese() else (TERMS_TEXT_ZH_TW if i18n.current_language() == i18n.LANGUAGE_ZH_TW else TERMS_TEXT_ZH),
             ),
         ).pack(side=tk.LEFT, padx=(8, 0))
         self.btn_update = ttk.Button(
@@ -1299,7 +1344,9 @@ class InvoiceApp(tk.Tk):
                              compound=tk.LEFT, fg=MUTED, bg=CARD, bd=0, activebackground=BLUE_SOFT,
                              font=(self.font_family, -13), cursor='hand2', padx=5, pady=5)
         menu = tk.Menu(lang, tearoff=0, font=(self.font_family, -13))
-        for code, label in [('auto', i18n.t('自动（跟随系统）')), ('zh', '中文'), ('en', 'English')]:
+        language_items = [('auto', i18n.t('自动（跟随系统）'))]
+        language_items.extend(i18n.LANGUAGES)
+        for code, label in language_items:
             menu.add_radiobutton(label=label, value=code, variable=self.var_language,
                                  command=lambda selected=code: self._change_language(selected))
         lang.configure(menu=menu)
@@ -1340,7 +1387,7 @@ class InvoiceApp(tk.Tk):
         self.layout_buttons = {}
         for (code, label), icon, short in zip(LAYOUT_LABELS.items(), ('vertical', 'horizontal', 'single'),
                                               ('Stacked', 'Side by side', 'Single')):
-            button = ttk.Radiobutton(row, text=short if i18n.is_english() else label,
+            button = ttk.Radiobutton(row, text=short if i18n.is_english() else i18n.t(label),
                                      value=i18n.t(label), variable=self.var_layout_mode,
                                      image=self.theme.icon(icon), compound=tk.LEFT, cursor='hand2',
                                      style='Layout.TRadiobutton', command=self._on_layout_change)
@@ -1352,7 +1399,7 @@ class InvoiceApp(tk.Tk):
         tk.Frame(row, width=14, bg=CARD).pack(side=tk.LEFT)
         self.var_orientation = tk.StringVar(value=i18n.t(ORIENTATION_LABELS[config['orientation']]))
         self._choice(row, '方向', self.var_orientation, ORIENTATION_LABELS.values(),
-                     10 if i18n.is_english() else 5, self._on_layout_change)
+                     10 if i18n.is_compact_layout() else 5, self._on_layout_change)
         self.var_margin = tk.StringVar(value='%g' % config['margin_mm'])
         self.var_gap = tk.StringVar(value='%g' % config['gap_mm'])
         self.spin_margin = self._number(row, '页边距', self.var_margin, 3, 20)
@@ -1399,7 +1446,7 @@ class InvoiceApp(tk.Tk):
         self.var_sort = tk.StringVar(value=i18n.t('自定义'))
         self.sort_combo = self._choice(sort, '排序', self.var_sort,
                                        ('自定义', '文件名', '开票日期', '金额', '发票号码'),
-                                       12 if i18n.is_english() else 8, self._on_sort_change)
+                                       12 if i18n.is_compact_layout() else 8, self._on_sort_change)
         self.sort_reverse = False
         self.btn_sort_dir = self._button(sort, '', self._toggle_sort_direction)
         self._update_sort_button()
@@ -1417,7 +1464,7 @@ class InvoiceApp(tk.Tk):
         footer.pack(side=tk.BOTTOM, fill=tk.X, padx=16, pady=11)
         self.var_policy = tk.StringVar(value=i18n.t(POLICY_LABELS[self.config_data['dup_policy']]))
         self._choice(footer, '重复发票', self.var_policy, POLICY_LABELS.values(),
-                     12 if i18n.is_english() else 8, self._on_policy_change)
+                     12 if i18n.is_compact_layout() else 8, self._on_policy_change)
         self._label(footer, '双击编辑 · Ctrl / Shift 多选', 12, SUBTLE).pack(side=tk.RIGHT)
         tk.Frame(left, height=1, bg=BORDER).pack(side=tk.BOTTOM, fill=tk.X)
 
@@ -1913,21 +1960,18 @@ class InvoiceApp(tk.Tk):
         self._restart_app()
 
     def _restart_app(self):
+        """启动独立的新实例后再关闭当前窗口，避免 os.execl 继承旧解包目录。"""
         try:
-            if getattr(sys, "frozen", False):
-                os.execl(sys.executable, sys.executable)
-            else:
-                os.execl(
-                    sys.executable,
-                    sys.executable,
-                    os.path.abspath(__file__),
-                )
+            _spawn_relaunch()
         except Exception as exc:
             messagebox.showerror(
                 i18n.t("切换语言"),
                 i18n.t("自动重启失败，请手动关闭并重新打开程序。\n%s") % exc,
                 parent=self,
             )
+            return
+        # 配置已保存，新实例只读取配置文件，不接管当前发票清单。
+        self.destroy()
 
     def _is_preview_active(self):
         try:

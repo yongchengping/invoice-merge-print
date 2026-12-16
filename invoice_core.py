@@ -151,8 +151,10 @@ def normalize_text(text: str) -> str:
 
 
 _INVOICE_NO_PATTERNS = (
-    re.compile(r"发票号码\s*[:：]?\s*((?:\d[ \t]?){20})(?!\d)"),
-    re.compile(r"发票号码\s*[:：]?\s*((?:\d[ \t]?){8})(?!\d)"),
+    # 部分电子发票把号码、开票日期和标题排成同一视觉行。排序提取后，
+    # 20 位号码后紧接 4 位年份，不能要求号码末尾必须是字符串结尾。
+    re.compile(r"发票号码\s*[:：]?\s*((?:\d[ \t]?){20})"),
+    re.compile(r"发票号码\s*[:：]?\s*((?:\d[ \t]?){8})"),
 )
 
 
@@ -167,19 +169,22 @@ def extract_invoice_no(text: str) -> str:
     return ""
 
 
+_DATE_LABEL = r"(?:开票日期|填开日期|发票日期|填制日期)"
 _DATE_PATTERNS = (
     re.compile(
-        r"开票日期\s*[:：]?\s*(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})\s*日?"
+        _DATE_LABEL + r"\s*[:：]?\s*(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})\s*日?"
     ),
-    re.compile(r"开票日期\s*[:：]?\s*(\d{4})(\d{2})(\d{2})(?!\d)"),
+    re.compile(_DATE_LABEL + r"\s*[:：]?\s*(\d{4})(\d{2})(\d{2})(?!\d)"),
+    # 同一视觉行的多个字段可能先输出标签、再连续输出号码和日期。
+    re.compile(r"([12]\d{3})\s*年\s*(\d{1,2})\s*月\s*(?:日\s*)?(\d{1,2})\s*日?"),
+    re.compile(r"(?<!\d)([12]\d{3})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})(?!\d)"),
 )
 
 
 def extract_date(text: str) -> str:
-    """识别开票日期，统一输出 YYYY-MM-DD。"""
+    """识别开票/填开日期，统一输出 YYYY-MM-DD。"""
     for pattern in _DATE_PATTERNS:
-        match = pattern.search(text)
-        if match:
+        for match in pattern.finditer(text):
             year, month, day = match.groups()
             try:
                 y, m, d = int(year), int(month), int(day)
@@ -235,18 +240,25 @@ def extract_total_amount(text: str) -> Optional[Decimal]:
             if value is not None:
                 return value
 
-    # 2) 只有“合计”标签的版式
+    # 2) 行程单等票据使用“发票金额”，后面可能没有货币符号。
+    for label in ("发票金额", "票面金额"):
+        for match in re.finditer(label + r"\s*[:：]?\s*[¥￥]?\s*" + _AMOUNT_TOKEN, text):
+            value = _decimal_from_token(match.group(1))
+            if value is not None:
+                return value
+
+    # 3) 只有“合计”标签的版式；兼容航空行程单的 CNY 金额。
     index = text.rfind("合计")
     if index >= 0:
-        tail = text[index:index + 180]
-        tokens = re.findall(r"[¥￥]\s*" + _AMOUNT_TOKEN, tail)
+        tail = text[index:index + 240]
+        tokens = re.findall(r"(?:[¥￥]|CNY|RMB)\s*" + _AMOUNT_TOKEN, tail)
         if tokens:
             value = _decimal_from_token(tokens[-1])
             if value is not None:
                 return value
 
-    # 3) 兜底：全文货币金额中绝对值最大的一个
-    tokens = re.findall(r"[¥￥]\s*" + _AMOUNT_TOKEN, text)
+    # 4) 兜底：全文人民币金额中绝对值最大的一个
+    tokens = re.findall(r"(?:[¥￥]|CNY|RMB)\s*" + _AMOUNT_TOKEN, text)
     values = []
     for token in tokens:
         value = _decimal_from_token(token)
@@ -271,6 +283,18 @@ def parse_invoice_text(text: str) -> Tuple[str, str, Optional[Decimal], str]:
     if compact.count("发票号码") > 1:
         warning = "疑似包含多张发票"
     return invoice_no, invoice_date, amount, warning
+
+
+def _merge_parse_results(primary, fallback):
+    """保留排序提取结果，只用原始顺序补齐空缺字段。"""
+    no, date, amount, warning = primary
+    raw_no, raw_date, raw_amount, raw_warning = fallback
+    return (
+        no or raw_no,
+        date or raw_date,
+        amount if amount is not None else raw_amount,
+        warning or raw_warning,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -384,11 +408,23 @@ def load_pdf(path: str, password: Optional[str] = None) -> List[Invoice]:
         invoices: List[Invoice] = []
         for page_index in range(doc.page_count):
             page = doc.load_page(page_index)
+            raw_text = ""
+            sorted_text = ""
             try:
-                text = page.get_text("text")
+                raw_text = page.get_text("text") or ""
             except Exception:
-                text = ""
-            invoice_no, invoice_date, amount, warning = parse_invoice_text(text)
+                pass
+            try:
+                # 真实电子发票常把标签、号码、日期和金额分别作为独立文本块，
+                # 默认内容顺序可能错位。PyMuPDF 的 sort 模式按页面几何位置重排。
+                sorted_text = page.get_text("text", sort=True) or ""
+            except Exception:
+                pass
+            text = sorted_text or raw_text
+            parsed = parse_invoice_text(text)
+            if raw_text and raw_text != text:
+                parsed = _merge_parse_results(parsed, parse_invoice_text(raw_text))
+            invoice_no, invoice_date, amount, warning = parsed
             text_hash, image_hash, is_image_only = _page_fingerprints(page, text)
             if is_image_only:
                 warning = (warning + "；" if warning else "") + "图片发票，金额需手动补录"
