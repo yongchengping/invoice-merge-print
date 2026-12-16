@@ -17,7 +17,7 @@ UPSTREAM = {
 }
 FILES = (
     'app.py', 'i18n.py', 'desktop_ui.py', 'invoice_core.py', 'shortcuts.py', 'updates.py', '.gitignore', '.gitattributes',
-    'README.md', 'README_EN.md', 'TERMS.md', 'PRIVACY.md', 'BUILD.md', 'THIRD_PARTY.md', 'SOURCES.md',
+    'README.md', 'README_EN.md', 'TERMS.md', 'PRIVACY.md', 'BUILD.md', 'THIRD_PARTY.md',
     'build.spec', 'requirements.txt', 'requirements-dev.txt', '启动.bat', '构建EXE.bat', '生成商店安装包.bat',
     'assets/icon.png', 'assets/icon.ico', 'tools/make_icon.py', 'tools/make_store_assets.py',
     'tools/make_samples.py', 'tools/build_source.py', 'docs/UPDATE.md',
