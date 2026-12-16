@@ -31,8 +31,10 @@ class SourceTests(unittest.TestCase):
             if not name.endswith('.tar.gz'):
                 self.assertTrue((ROOT / name).is_file(), name)
         for name in ('app.py', 'shortcuts.py', 'LICENSE', 'build.spec', 'tools/make_samples.py',
-                     'store/build_msix.ps1', 'store/listings.json', 'SOURCES.md'):
+                     'store/build_msix.ps1', 'store/listings.json'):
             self.assertIn(name, release.FILES)
+        # The version manifest is self-referential; main always serves its latest copy.
+        self.assertNotIn('SOURCES.md', release.FILES)
 
     def test_no_private_files_and_no_partial_replacement(self):
         with tempfile.TemporaryDirectory() as folder:
