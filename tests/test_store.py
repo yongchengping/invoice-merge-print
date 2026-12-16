@@ -69,6 +69,10 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(manifest.find('.//{*}PublisherDisplayName').text, 'Test & Co')
         self.assertEqual(manifest.find('.//{*}DisplayName').text, '合并 & Print')
         self.assertEqual(manifest.find('.//{*}VisualElements').get('DisplayName'), '合并 & Print')
+        alias = manifest.find('.//{*}AppExecutionAlias/{*}ExecutionAlias')
+        self.assertIsNotNone(alias)
+        self.assertEqual(alias.get('Alias'), 'InvoiceMergePrint.exe')
+        self.assertEqual(manifest.find('.//{*}Identity').get('Version'), '1.0.2.0')
         self.assertEqual((unpacked / 'InvoiceMergePrint.exe').read_bytes(), exe.read_bytes())
 
 

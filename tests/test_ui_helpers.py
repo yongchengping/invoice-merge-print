@@ -94,6 +94,14 @@ class ConfigMigrationTests(unittest.TestCase):
         config = app.load_config()
         self.assertEqual(config["language"], "auto")
 
+    def test_shortcut_marker_is_boolean_and_defaults_false(self):
+        self.write({})
+        self.assertFalse(app.load_config()['desktop_shortcut_created'])
+        self.write({'desktop_shortcut_created': 'yes'})
+        self.assertFalse(app.load_config()['desktop_shortcut_created'])
+        self.write({'desktop_shortcut_created': True})
+        self.assertTrue(app.load_config()['desktop_shortcut_created'])
+
 
 if __name__ == "__main__":
     unittest.main()
