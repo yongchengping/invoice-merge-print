@@ -10,7 +10,7 @@ a = Analysis(
     binaries=[],
     datas=[("assets/icon.png", "assets"), ("assets/icon.ico", "assets"), ("LICENSE", "."), ("THIRD_PARTY.md", ".")]
           + [("licenses/" + library + ".txt", "licenses") for library in notices],
-    hiddenimports=["win32print", "win32ui", "win32con", "win32api", "win32gui", "PIL.ImageWin"],
+    hiddenimports=["win32print", "win32ui", "win32con", "win32api", "win32gui", "pythoncom", "win32com.client", "PIL.ImageWin"],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

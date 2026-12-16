@@ -42,6 +42,7 @@ except Exception:
 
 import invoice_core as core
 import i18n
+import shortcuts
 import updates
 from desktop_ui import (
     AMBER, AMBER_SOFT, BG, BLUE, BLUE_DARK, BLUE_SOFT, BORDER, CARD, GREEN, INK,
@@ -50,7 +51,7 @@ from desktop_ui import (
 
 
 APP_NAME = "发票合并打印助手"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 CONFIG_DIR = os.path.join(
     os.environ.get("APPDATA", os.path.expanduser("~")), "InvoicePrintAssistant"
 )
@@ -67,6 +68,7 @@ DEFAULT_CONFIG = {
     "orientation": "portrait",
     "layout_mode": "two_vertical",
     "paper_size": "A4",
+    "desktop_shortcut_created": False,
 }
 
 CONFIG_VERSION = 2
@@ -1214,12 +1216,31 @@ class InvoiceApp(tk.Tk):
         self.after_idle(self._set_initial_sash)
         self._refresh_all()
         self._set_status('Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印')
+        if updates.is_msix_packaged() and not self.config_data.get('desktop_shortcut_created'):
+            self.after(250, self._ensure_store_shortcut)
         if not updates.is_msix_packaged() and updates.feed_url():
             self.after(2500, self._startup_update_check)
 
     # ------------------------------------------------------------------
     # 初始化辅助
     # ------------------------------------------------------------------
+
+    def _ensure_store_shortcut(self):
+        """商店版首次成功启动时创建一次快捷方式；失败则下次启动再试。
+
+        影响范围仅限当前用户桌面和配置中的完成标记；不适用于独立版。
+        """
+        if self.config_data.get("desktop_shortcut_created") or not updates.is_msix_packaged():
+            return False
+        try:
+            shortcuts.create_desktop_shortcut(
+                icon_source=resource_path(os.path.join("assets", "icon.ico"))
+            )
+        except Exception:
+            return False
+        self.config_data["desktop_shortcut_created"] = True
+        save_config(self.config_data)
+        return True
 
     def _set_window_icon(self):
         icon = resource_path(os.path.join("assets", "icon.ico"))
