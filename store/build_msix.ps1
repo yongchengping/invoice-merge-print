@@ -44,7 +44,7 @@ if ($identity.Name -notmatch '^[A-Za-z0-9.-]{3,50}$' -or $identity.Publisher -no
 }
 if ($identity.Version -notmatch '^\d{1,5}\.\d{1,5}\.\d{1,5}\.0$' -or
     ([version]$identity.Version).Major -lt 1 -or ($identity.Version.Split('.') | Where-Object { [int]$_ -gt 65535 })) {
-    throw '版本号应为四段数字，每段不超过 65535，首段大于 0，末段为 0。例如 1.0.1.0。'
+    throw '版本号应为四段数字，每段不超过 65535，首段大于 0，末段为 0。例如 1.0.2.0。'
 }
 if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw '请先运行“构建EXE.bat”。' }
 $makeappx = (Get-Command MakeAppx.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
