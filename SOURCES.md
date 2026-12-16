@@ -1,10 +1,10 @@
-# PDF 发票合并打印助手 1.0.1 · Source downloads
+# PDF 发票合并打印助手 1.0.2 · Source downloads
 
-下面的下载地址对应版本 1.0.1。可分别下载应用和 PDF 引擎源码。构建步骤见 [BUILD.md](https://github.com/yongchengping/invoice-merge-print/blob/78df7925b970920c93760e16bedf2e61513e8bde/BUILD.md)。
+下面的下载地址对应版本 1.0.2。可分别下载应用和 PDF 引擎源码。构建步骤见 [BUILD.md](https://github.com/yongchengping/invoice-merge-print/blob/e0e4a28c3d6b458dd2e5dbf0579b7951319b1541/BUILD.md)。
 
 Direct downloads for the application and PDF components. Follow the build instructions in BUILD.md. All checksums are SHA-256 for the downloaded archives. GitHub can change archive compression over time. Each Git revision is pinned in the download URL.
 
-- [Application 1.0.1](https://github.com/yongchengping/invoice-merge-print/archive/78df7925b970920c93760e16bedf2e61513e8bde.zip) · commit `78df7925b970920c93760e16bedf2e61513e8bde`
+- [Application 1.0.2](https://github.com/yongchengping/invoice-merge-print/archive/e0e4a28c3d6b458dd2e5dbf0579b7951319b1541.zip) · commit `e0e4a28c3d6b458dd2e5dbf0579b7951319b1541`
 - [PyMuPDF 1.24.11](https://files.pythonhosted.org/packages/d4/a3/3edbb6be649e311107b320141cae0353d4cc9c6593eba7691f16c53c9c71/PyMuPDF-1.24.11.tar.gz) · `6e45e57f14ac902029d4aacf07684958d0e58c769f47d9045b2048d0a3d20155`
 
 ## MuPDF 1.24.10
