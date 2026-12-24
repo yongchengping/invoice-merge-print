@@ -1,6 +1,6 @@
 {
-  "version": "1.0.3",
-  "url": "https://your-name.github.io/invoice-print/downloads/InvoiceMergePrint-1.0.3.exe",
+  "version": "1.0.4",
+  "url": "https://your-name.github.io/invoice-print/downloads/InvoiceMergePrint-1.0.4.exe",
   "sha256": "optional-sha256-of-the-exe",
   "mandatory": false,
   "notes": "Fixed printing on A5; improved duplicate detection.\n修复 A5 打印问题；改进重复发票检测。"
