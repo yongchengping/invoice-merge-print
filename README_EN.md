@@ -8,7 +8,7 @@ All PDFs are processed locally. Nothing is uploaded and original files are never
 
 ## Source and licensing
 
-The application is licensed under [GNU AGPL v3 only](LICENSE). The full release archive `InvoiceMergePrint-1.0.3-source.zip` includes PyMuPDF and MuPDF source. Microsoft Store listing descriptions are available in nine languages: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian, Spanish, French and German. It is available separately from the installer. See [build instructions](BUILD.md) and [third-party notices](THIRD_PARTY.md). About → Open source displays the licenses offline.
+The application is licensed under [GNU AGPL v3 only](LICENSE). The full release archive `InvoiceMergePrint-1.0.4-source.zip` includes PyMuPDF and MuPDF source. Microsoft Store listing descriptions are available in nine languages: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian, Spanish, French and German. It is available separately from the installer. See [build instructions](BUILD.md) and [third-party notices](THIRD_PARTY.md). About → Open source displays the licenses offline.
 
 ## Quick start
 

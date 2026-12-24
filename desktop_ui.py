@@ -88,6 +88,7 @@ class Theme:
     def __init__(self, root, family):
         self.root = root
         self._images = {}
+        self._family = family
         self.style = style = ttk.Style(root)
         style.theme_use('clam')
         style.configure('.', font=(family, -13), background=BG, foreground=INK)
@@ -134,64 +135,66 @@ class Theme:
         key = name, color, size, tile
         return self._images.get(key) or self.image(key, symbol(*key))
 
-    def _box(self, fill, outline, size=24, radius=7, tick=False):
-        key = fill, outline, size, radius, tick
-        if key not in self._images:
-            pixels = size * 4
-            image = Image.new('RGBA', (pixels, pixels))
-            ImageDraw.Draw(image).rounded_rectangle((0, 0, pixels-1, pixels-1), radius=radius*4,
-                                                     fill=fill, outline=outline, width=4)
-            if tick:
-                image.alpha_composite(symbol('check', CARD, pixels))
-            self.image(key, image.resize((size, size), Image.Resampling.LANCZOS))
-        return self._images[key]
-
     def _init_checks(self):
+        """Use the built-in clam indicator: robust under RDP, high contrast and dark themes.
+
+        影响范围仅限屏幕控件外观；不创建透明图片样式元素，避免部分 Windows
+        图形驱动把透明位图错误绘制成整块黑色。
+        """
         style = self.style
-        style.element_create('Invoice.check', 'image', self._box(CARD, '#a5b4c9', 16, 4),
-                             ('disabled', 'selected', self._box('#b0bfd6', None, 16, 4, True)),
-                             ('selected', self._box(BLUE, None, 16, 4, True)),
-                             ('active', self._box(BLUE_SOFT, BLUE, 16, 4)), width=21, sticky='w')
-        style.layout('Card.TCheckbutton', [('Checkbutton.padding', {'children': [
-            ('Invoice.check', {'side': 'left'}), ('Checkbutton.focus', {'children': [
-                ('Checkbutton.label', {'sticky': 'nswe'})]})]})])
+        style.configure('Card.TCheckbutton', background=CARD, foreground=INK,
+                        font=(self._family, -13), padding=2,
+                        indicatorcolor=CARD, bordercolor='#a5b4c9',
+                        lightcolor=CARD, darkcolor=CARD)
+        style.map('Card.TCheckbutton',
+                  background=[('active', CARD)],
+                  indicatorcolor=[('selected', BLUE), ('disabled', '#b0bfd6')],
+                  foreground=[('disabled', SUBTLE), ('active', BLUE)])
 
     def _init_buttons(self, family):
+        # 纯色内置 clam 控件在不同 Windows 版本、RDP 与高对比度主题下更稳定。
         for name, normal, edge, hover, text, pad in (
             ('TButton', CARD, '#cdd9eb', '#f0f5ff', INK, (14, 8)),
             ('Accent.TButton', BLUE, BLUE, BLUE_DARK, CARD, (17, 8)),
-            ('Ghost.TButton', CARD, None, '#eef4ff', MUTED, (7, 6)),
-            ('Danger.TButton', CARD, None, RED_SOFT, RED, (7, 6)),
-            ('Layout.TRadiobutton', '#f3f6fa', None, '#eaf0fa', MUTED, (10, 7)),
+            ('Ghost.TButton', CARD, CARD, '#eef4ff', MUTED, (7, 6)),
+            ('Danger.TButton', CARD, CARD, RED_SOFT, RED, (7, 6)),
+            ('Layout.TRadiobutton', '#f3f6fa', '#f3f6fa', '#eaf0fa', MUTED, (10, 7)),
         ):
-            element = 'Surface.' + name
-            self.style.element_create(element, 'image', self._box(normal, edge),
-                ('disabled', self._box(CARD if edge is None else '#f1f5fa', None)),
-                ('selected', self._box(BLUE_SOFT, '#adcaff')),
-                ('pressed', self._box(hover, edge)), ('focus', self._box(normal, '#8cb3fc')),
-                ('active', self._box(hover, edge)), border=8, padding=0, sticky='nswe')
-            self.style.layout(name, [(element, {'sticky': 'nsew', 'children': [
-                ('Button.padding', {'sticky': 'nsew', 'children': [
-                    ('Button.label', {'sticky': 'nswe'})]})]})])
-            self.style.configure(name, background=CARD, anchor='center', width=0, padding=pad,
-                                 foreground=text, font=(family, -13, 'bold' if text == CARD else 'normal'))
-            self.style.map(name, background=[('disabled', CARD), ('active', CARD)], foreground=[('disabled', '#95a4bb'), ('selected', BLUE_DARK)])
+            style = self.style
+            style.configure(name, background=normal, foreground=text,
+                            bordercolor=edge, lightcolor=normal, darkcolor=normal,
+                            focuscolor=normal, relief='flat', borderwidth=1,
+                            anchor='center', width=0, padding=pad,
+                            font=(family, -13, 'bold' if text == CARD else 'normal'))
+            if name == 'Layout.TRadiobutton':
+                style.configure(name, indicatorcolor=normal, background=normal)
+                style.map(name,
+                          background=[('selected', BLUE_SOFT), ('active', hover)],
+                          indicatorcolor=[('selected', BLUE)],
+                          foreground=[('selected', BLUE_DARK), ('active', BLUE_DARK)])
+            else:
+                style.map(name,
+                          background=[('disabled', CARD if edge == CARD else '#f1f5fa'),
+                                      ('pressed', hover), ('active', hover)],
+                          lightcolor=[('disabled', CARD if edge == CARD else '#f1f5fa'),
+                                      ('pressed', hover), ('active', hover)],
+                          darkcolor=[('disabled', CARD if edge == CARD else '#f1f5fa'),
+                                     ('pressed', hover), ('active', hover)],
+                          bordercolor=[('focus', '#8cb3fc'), ('active', edge)],
+                          foreground=[('disabled', '#95a4bb'), ('selected', BLUE_DARK)])
 
     def _init_tabs(self, family):
-        def tab_image(fill, edge):
-            image = Image.new('RGB', (8, 8), fill)
-            ImageDraw.Draw(image).rectangle((0, 5 if edge == BLUE else 7, 7, 7), fill=edge)
-            return self.image(('tab', fill, edge), image)
+        # 使用 clam 原生 Notebook 标签，不依赖位图拼接或透明通道。
         style = self.style
-        style.configure('TNotebook', background=CARD, borderwidth=0, tabmargins=0, tabposition='nw')
-        style.element_create('Invoice.client', 'image', tab_image(CARD, CARD), border=0, padding=0, sticky='nsew')
-        style.layout('TNotebook', [('Invoice.client', {'sticky': 'nsew'})])
-        style.element_create('Invoice.tab', 'image', tab_image(CARD, BORDER),
-                             ('selected', tab_image(CARD, BLUE)), ('active', tab_image('#f5f8ff', BORDER)),
-                             border=3, padding=0, sticky='nsew')
-        style.layout('TNotebook.Tab', [('Invoice.tab', {'sticky': 'nsew', 'children': [
-            ('Notebook.padding', {'sticky': 'nsew', 'children': [
-                ('Notebook.label', {'sticky': 'nsew'})]})]})])
-        style.configure('TNotebook.Tab', padding=(14, 13), font=(family, -13, 'bold'), foreground=MUTED)
-        style.map('TNotebook.Tab', foreground=[('selected', BLUE), ('active', BLUE_DARK)],
-                  padding=[('selected', (14, 13)), ('!selected', (14, 13))], expand=[('selected', (0, 0, 0, 0))])
+        style.configure('TNotebook', background=CARD, bordercolor=BORDER,
+                        lightcolor=CARD, darkcolor=CARD, borderwidth=0,
+                        tabmargins=(0, 0, 0, 0), tabposition='nw')
+        style.configure('TNotebook.Tab', background='#f3f6fb', foreground=MUTED,
+                        padding=(14, 10), font=(family, -13, 'bold'),
+                        bordercolor=BORDER, lightcolor='#f3f6fb', darkcolor='#f3f6fb')
+        style.map('TNotebook.Tab',
+                  background=[('selected', CARD), ('active', '#f5f8ff')],
+                  foreground=[('selected', BLUE), ('active', BLUE_DARK)],
+                  lightcolor=[('selected', BLUE), ('active', BORDER)],
+                  darkcolor=[('selected', CARD), ('active', '#f5f8ff')],
+                  expand=[('selected', (0, 0, 0, 0))])

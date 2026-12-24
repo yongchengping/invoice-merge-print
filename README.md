@@ -8,7 +8,7 @@
 
 ## 开源许可与源码
 
-按 [GNU AGPL 第 3 版](LICENSE) 开源。关于窗口可离线查看许可证。完整源码附件 `InvoiceMergePrint-1.0.3-source.zip` 包含应用和 PDF 组件源码，与安装包分开提供。微软商店页面提供简体中文、繁体中文、英文、日文、韩文、俄文、西班牙文、法文和德文共九种语言的介绍。详见[构建方法](BUILD.md)、[第三方声明](THIRD_PARTY.md)和[英文说明](README_EN.md)。
+按 [GNU AGPL 第 3 版](LICENSE) 开源。关于窗口可离线查看许可证。完整源码附件 `InvoiceMergePrint-1.0.4-source.zip` 包含应用和 PDF 组件源码，与安装包分开提供。微软商店页面提供简体中文、繁体中文、英文、日文、韩文、俄文、西班牙文、法文和德文共九种语言的介绍。详见[构建方法](BUILD.md)、[第三方声明](THIRD_PARTY.md)和[英文说明](README_EN.md)。
 
 ## 直接使用
 

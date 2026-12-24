@@ -52,7 +52,7 @@ from desktop_ui import (
 
 
 APP_NAME = "发票合并打印助手"
-APP_VERSION = "1.0.3"
+APP_VERSION = "1.0.4"
 CONFIG_DIR = os.path.join(
     os.environ.get("APPDATA", os.path.expanduser("~")), "InvoicePrintAssistant"
 )
