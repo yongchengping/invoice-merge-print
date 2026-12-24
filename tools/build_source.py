@@ -7,7 +7,7 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_NAME = "InvoiceMergePrint-1.0.3-source.zip"
+SOURCE_NAME = "InvoiceMergePrint-1.0.4-source.zip"
 
 UPSTREAM = {
     'vendor/artifex/PyMuPDF-1.24.11.tar.gz': '6e45e57f14ac902029d4aacf07684958d0e58c769f47d9045b2048d0a3d20155',
@@ -25,7 +25,7 @@ FILES = (
     'store/README.md', 'store/listings.json', 'store/微软商店提交指南.md', 'store/privacy.html', 'store/terms.html',
     'tests/test_core.py', 'tests/test_store.py', 'tests/test_ui_helpers.py', 'tests/test_updates.py',
     'tests/test_workspace.py', 'tests/test_source.py', 'tests/test_shortcuts.py', 'tests/test_listings.py',
-    'tests/test_language_ui.py', 'tests/test_languages.py', 'tests/test_runtime.py',
+    'tests/test_language_ui.py', 'tests/test_languages.py', 'tests/test_runtime.py', 'tests/test_theme.py',
     *('licenses/' + n + '.txt' for n in ('Python', 'Tcl-Tk', 'Pillow', 'pywin32', 'Pythonwin', 'win32com', 'PyInstaller')),
     *('store/Assets/' + n + '.png' for n in ('StoreLogo', 'Square44x44Logo', 'Square71x71Logo',
                                           'Square150x150Logo', 'Square310x310Logo', 'Wide310x150Logo')),
