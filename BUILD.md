@@ -1,6 +1,6 @@
-# 构建 1.0.4 / Building 1.0.4
+# 构建 1.1.0 / Building 1.1.0
 
-Microsoft Store 版和源码分开下载。完整源码附件名为 `InvoiceMergePrint-1.0.4-source.zip`，包含 `vendor/artifex` 下的两份第三方源码。普通 Git 检出只含应用源文件和版本清单，可以直接用固定版本的 Python 依赖构建。
+Microsoft Store 版和源码分开下载。完整源码附件名为 `InvoiceMergePrint-1.1.0-source.zip`，包含 `vendor/artifex` 下的两份第三方源码，以及本版新增的 `invoice_ofd.py`、`invoice_xml.py` 和对应多格式测试。普通 Git 检出只含应用源文件和版本清单，可以直接用固定版本的 Python 依赖构建。
 
 The full source release includes both third-party archives in `vendor/artifex`. A Git checkout uses pinned dependencies from PyPI. To rebuild the full source archive from a checkout, copy the two `.tar.gz` files from the matching source release into `vendor/artifex` first. Do not commit the archives to Git.
 
@@ -15,6 +15,8 @@ python -m venv .venv
 call .venv\Scripts\activate.bat
 python -m pip install -r requirements-dev.txt
 python tools\make_samples.py
+python tools\make_ofd_samples.py
+python tools\make_xml_samples.py
 python -m unittest discover -s tests -v
 python app.py
 ```

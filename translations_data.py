@@ -292,9 +292,48 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
            '【金额识别】': '【金額識別】',
            '【重复发票】': '【重複發票】',
            '【打印设置建议】': '【列印設定建議】',
-           '【数据安全】': '【資料安全】'},
+           '【数据安全】': '【資料安全】',
+           '添加发票开始合并': '新增發票即可開始合併',
+           '支持 PDF、图片、OFD、XML、ZIP，可多选或导入整个文件夹': '支援 PDF、圖片、OFD、XML、ZIP，可多選或匯入整個資料夾',
+           '选择发票文件': '選擇發票檔案',
+           '选择发票文件（可多选）': '選擇發票檔案（可多選）',
+           '发票文件': '發票檔案',
+           '图片发票文件': '圖片發票檔案',
+           'OFD 电子发票': 'OFD 電子發票',
+           'XML 发票': 'XML 發票',
+           'ZIP 压缩包': 'ZIP 壓縮檔',
+           '选择包含发票文件的文件夹': '選擇包含發票檔案的資料夾',
+           '没有找到发票文件': '找不到發票檔案',
+           '该文件夹中没有支持的发票文件（PDF、图片、OFD、XML、ZIP）。': '此資料夾中沒有支援的發票檔案（PDF、圖片、OFD、XML、ZIP）。',
+           '请先添加发票。': '請先新增發票。',
+           ' ｜ 格式：%s': ' ｜ 格式：%s',
+           '图片': '圖片',
+           'OFD 已转换为打印页，请核对版式。': 'OFD 已轉換為列印頁面，請核對版式。',
+           'XML 发票已按结构化数据生成打印页，请核对。': 'XML 發票已依結構化資料產生列印頁面，請核對。',
+           '所有发票文件（PDF、图片、OFD、XML、ZIP）均在本机处理，不联网、不上传；原始发票不会被修改。': '所有發票檔案（PDF、圖片、OFD、XML、ZIP）均在本機處理，不連網、不上傳；原始發票不會被修改。',
+           '确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始文件）': '確定從清單中移除選取的 %d 張發票嗎？\n（只影響目前清單，不會刪除原始檔案）',
+           '确定清空当前清单吗？\n（只影响当前清单，不会删除原始文件）': '確定清空目前清單嗎？\n（只影響目前清單，不會刪除原始檔案）',
+           '无法打开图片：%s（%s）': '無法開啟圖片：%s（%s）',
+           '图片中没有可用内容：%s': '圖片中沒有可用內容：%s',
+           'OFD 解析模块不可用：%s': 'OFD 解析模組無法使用：%s',
+           '无法读取 OFD 发票：%s（%s）': '無法讀取 OFD 發票：%s（%s）',
+           'OFD 中没有页面：%s': 'OFD 中沒有頁面：%s',
+           'XML 解析模块不可用：%s': 'XML 解析模組無法使用：%s',
+           '无法读取 XML 发票：%s（%s）': '無法讀取 XML 發票：%s（%s）',
+           'XML 发票未能生成打印页：%s': 'XML 發票無法產生列印頁面：%s',
+           '压缩包为空或不包含支持的发票文件：%s': '壓縮檔為空或不包含支援的發票檔案：%s',
+           '压缩包内容过大，已跳过：%s': '壓縮檔內容過大，已略過：%s',
+           '压缩包已加密，无法读取：%s': '壓縮檔已加密，無法讀取：%s',
+           '无法读取压缩包：%s（%s）': '無法讀取壓縮檔：%s（%s）',
+           '压缩包内文件过多，已跳过：%s': '壓縮檔內檔案過多，已略過：%s',
+           '不支持的文件类型：%s（支持 PDF、图片、OFD、XML、ZIP）': '不支援的檔案類型：%s（支援 PDF、圖片、OFD、XML、ZIP）',
+           '发票源文件不存在，请重新添加：%s': '找不到發票來源檔案，請重新新增：%s',
+           '转换结果不是有效的 PDF：%s': '轉換結果不是有效的 PDF：%s',
+           '压缩包嵌套过深，已跳过：%s': '壓縮檔巢狀層級過深，已略過：%s',
+           '压缩包中没有可读取的发票：%s%s': '壓縮檔中沒有可讀取的發票：%s%s',
+           '该 XML 不是可识别的发票文件': '此 XML 不是可辨識的發票檔案'},
  'ja': {'不能覆盖原始发票，请另选文件名。': '元の請求書をそのまま残すには、別のファイル名を選択してください。',
-        '添加发票': 'PDFを追加',
+        '添加发票': '請求書を追加',
         '间距': '間隔',
         '金额页脚': 'ページ合計',
         '双击编辑 · Ctrl / Shift 多选': 'ダブルクリックで編集 · Ctrl / Shiftで選択',
@@ -306,7 +345,7 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '发票 %d': '請求書%d',
         '等待添加发票': '請求書を待っています',
         '导入后自动汇总金额并检查重复': '合計と重複はインポート後に表示されます',
-        'Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印': 'Ctrl + O PDFを追加    ·    Ctrl + E エクスポート    ·    Ctrl + P 印刷',
+        'Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印': 'Ctrl + O 請求書を追加    ·    Ctrl + E エクスポート    ·    Ctrl + P 印刷',
         '发票合并打印助手': '請求書結合・印刷',
         '发票合并打印助手_error.log': 'invoice_print_error.log',
         '两张发票 · 一张 A4 · 自动汇总 · 重复检查': 'A4用紙1枚につき請求書2枚 · 自動集計 · 重複チェック',
@@ -341,14 +380,14 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '切换语言需要重启程序，当前清单不会保存。\n继续切换吗？': '言語を変更するとアプリが再起動し、現在のリストは保存されません。\n続行しますか？',
         '自动重启失败，请手动关闭并重新打开程序。\n%s': '自動再起動に失敗しました。アプリを閉じて手動で開き直してください。\n%s',
         '离线运行 · 原始文件不会被修改': 'オフライン · オリジナルファイルは決して変更されません',
-        '＋ 添加发票': '+ PDFを追加',
+        '＋ 添加发票': '＋ 請求書を追加',
         '添加文件夹': 'フォルダーを追加',
         '移除选中': '選択したものを削除',
         '批量移除': '選択したものを削除',
         '操作': 'アクション',
         '删除': '削除',
         '可按住 Ctrl / Shift 多选后批量移除；行末「删除」移除单张': 'Ctrl/Shiftキーを押しながらクリックすると、一括削除できます。1行だけ削除するには、行の最後にある[削除]を使用します。',
-        '已移除 %s（可重新添加恢复）': '%sを削除しました（復元するにはPDFを再度追加してください）。',
+        '已移除 %s（可重新添加恢复）': '%sを削除しました（復元するには請求書を再度追加してください）。',
         '请先选择要移除的发票（可按住 Ctrl / Shift 多选）。': '削除する請求書を選択します（複数選択するにはCtrl/Shiftキーを使用）。',
         '已移除 %d 张发票。': '%d件の請求書を削除しました。',
         '清空': 'クリア',
@@ -583,7 +622,46 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '【金额识别】': '[Amount recognition]',
         '【重复发票】': '[Duplicates]',
         '【打印设置建议】': '[Print settings]',
-        '【数据安全】': '[Data & privacy]'},
+        '【数据安全】': '[Data & privacy]',
+        '添加发票开始合并': '請求書を追加して結合を開始',
+        '支持 PDF、图片、OFD、XML、ZIP，可多选或导入整个文件夹': 'PDF・画像・OFD・XML・ZIPに対応。複数選択またはフォルダーごとの読み込みが可能',
+        '选择发票文件': '請求書ファイルを選択',
+        '选择发票文件（可多选）': '請求書ファイルを選択（複数選択可）',
+        '发票文件': '請求書ファイル',
+        '图片发票文件': '画像のみの請求書ファイル',
+        'OFD 电子发票': 'OFD電子請求書',
+        'XML 发票': 'XML請求書',
+        'ZIP 压缩包': 'ZIPアーカイブ',
+        '选择包含发票文件的文件夹': '請求書ファイルを含むフォルダーを選択',
+        '没有找到发票文件': '請求書ファイルが見つかりません',
+        '该文件夹中没有支持的发票文件（PDF、图片、OFD、XML、ZIP）。': 'このフォルダーには対応する請求書ファイル（PDF・画像・OFD・XML・ZIP）がありません。',
+        '请先添加发票。': '先に請求書を追加してください。',
+        ' ｜ 格式：%s': ' ｜ 形式：%s',
+        '图片': '画像',
+        'OFD 已转换为打印页，请核对版式。': 'OFDを印刷ページに変換しました。レイアウトをご確認ください。',
+        'XML 发票已按结构化数据生成打印页，请核对。': 'XML請求書の構造化データから印刷ページを生成しました。内容をご確認ください。',
+        '所有发票文件（PDF、图片、OFD、XML、ZIP）均在本机处理，不联网、不上传；原始发票不会被修改。': 'すべての請求書ファイル（PDF・画像・OFD・XML・ZIP）はこのPC内で処理され、ネットワークに接続せずアップロードもしません。元の請求書は変更されません。',
+        '确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始文件）': '選択した%d件の請求書をリストから削除しますか？\n（現在のリストのみに影響し、元のファイルは削除されません）',
+        '确定清空当前清单吗？\n（只影响当前清单，不会删除原始文件）': '現在のリストをクリアしますか？\n（現在のリストのみに影響し、元のファイルは削除されません）',
+        '无法打开图片：%s（%s）': '画像を開けません：%s（%s）',
+        '图片中没有可用内容：%s': '画像に利用できる内容がありません：%s',
+        'OFD 解析模块不可用：%s': 'OFDの解析モジュールを利用できません：%s',
+        '无法读取 OFD 发票：%s（%s）': 'OFD請求書を読み込めません：%s（%s）',
+        'OFD 中没有页面：%s': 'OFDにページがありません：%s',
+        'XML 解析模块不可用：%s': 'XMLの解析モジュールを利用できません：%s',
+        '无法读取 XML 发票：%s（%s）': 'XML請求書を読み込めません：%s（%s）',
+        'XML 发票未能生成打印页：%s': 'XML請求書の印刷ページを生成できませんでした：%s',
+        '压缩包为空或不包含支持的发票文件：%s': 'アーカイブが空か、対応する請求書ファイルが含まれていません：%s',
+        '压缩包内容过大，已跳过：%s': 'アーカイブの内容が大きすぎるため、スキップしました：%s',
+        '压缩包已加密，无法读取：%s': 'アーカイブが暗号化されているため読み込めません：%s',
+        '无法读取压缩包：%s（%s）': 'アーカイブを読み込めません：%s（%s）',
+        '压缩包内文件过多，已跳过：%s': 'アーカイブ内のファイルが多すぎるため、スキップしました：%s',
+        '不支持的文件类型：%s（支持 PDF、图片、OFD、XML、ZIP）': '対応していないファイル形式です：%s（PDF・画像・OFD・XML・ZIPに対応）',
+        '发票源文件不存在，请重新添加：%s': '請求書の元ファイルが見つかりません。もう一度追加してください：%s',
+        '转换结果不是有效的 PDF：%s': '変換結果が有効なPDFではありません：%s',
+        '压缩包嵌套过深，已跳过：%s': 'アーカイブの入れ子が深すぎるため、スキップしました：%s',
+        '压缩包中没有可读取的发票：%s%s': 'アーカイブに読み込める請求書がありません：%s%s',
+        '该 XML 不是可识别的发票文件': 'このXMLファイルは請求書として認識できません'},
  'ko': {'不能覆盖原始发票，请另选文件名。': '원본 청구서를 보존하려면 다른 파일 이름을 선택하세요.',
         '添加发票': '청구서 추가',
         '间距': '간격',
@@ -641,7 +719,7 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '操作': '작업',
         '删除': '삭제',
         '可按住 Ctrl / Shift 多选后批量移除；行末「删除」移除单张': 'Ctrl / Shift로 여러 항목을 선택해 한꺼번에 제거할 수 있으며, 행 끝의 [삭제]는 한 장만 제거합니다.',
-        '已移除 %s（可重新添加恢复）': '%s을(를) 제거했습니다(PDF를 다시 추가하면 복원됩니다).',
+        '已移除 %s（可重新添加恢复）': '%s을(를) 제거했습니다(청구서를 다시 추가하면 복원됩니다).',
         '请先选择要移除的发票（可按住 Ctrl / Shift 多选）。': '제거할 청구서를 선택하세요(Ctrl / Shift로 다중 선택).',
         '已移除 %d 张发票。': '청구서 %d장을 제거했습니다.',
         '清空': '비우기',
@@ -877,9 +955,48 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '【金额识别】': '[Amount recognition]',
         '【重复发票】': '[Duplicates]',
         '【打印设置建议】': '[Print settings]',
-        '【数据安全】': '[Data & privacy]'},
+        '【数据安全】': '[Data & privacy]',
+        '添加发票开始合并': '청구서를 추가하여 병합 시작',
+        '支持 PDF、图片、OFD、XML、ZIP，可多选或导入整个文件夹': 'PDF, 이미지, OFD, XML, ZIP 지원 · 여러 파일 선택 또는 폴더 전체 가져오기',
+        '选择发票文件': '청구서 파일 선택',
+        '选择发票文件（可多选）': '청구서 파일 선택(여러 개 선택 가능)',
+        '发票文件': '청구서 파일',
+        '图片发票文件': '이미지 청구서 파일',
+        'OFD 电子发票': 'OFD 전자 청구서',
+        'XML 发票': 'XML 청구서',
+        'ZIP 压缩包': 'ZIP 압축 파일',
+        '选择包含发票文件的文件夹': '청구서 파일이 들어 있는 폴더 선택',
+        '没有找到发票文件': '청구서 파일을 찾을 수 없습니다',
+        '该文件夹中没有支持的发票文件（PDF、图片、OFD、XML、ZIP）。': '이 폴더에는 지원되는 청구서 파일(PDF, 이미지, OFD, XML, ZIP)이 없습니다.',
+        '请先添加发票。': '먼저 청구서를 추가하세요.',
+        ' ｜ 格式：%s': ' ｜ 형식: %s',
+        '图片': '이미지',
+        'OFD 已转换为打印页，请核对版式。': 'OFD를 인쇄 페이지로 변환했습니다. 레이아웃을 확인하세요.',
+        'XML 发票已按结构化数据生成打印页，请核对。': 'XML 청구서의 구조화된 데이터로 인쇄 페이지를 생성했습니다. 확인하세요.',
+        '所有发票文件（PDF、图片、OFD、XML、ZIP）均在本机处理，不联网、不上传；原始发票不会被修改。': '모든 청구서 파일(PDF, 이미지, OFD, XML, ZIP)은 이 PC에서만 처리되며 인터넷에 연결하거나 업로드하지 않습니다. 원본 청구서는 변경되지 않습니다.',
+        '确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始文件）': '선택한 청구서 %d장을 목록에서 제거하시겠습니까?\n(현재 목록에만 적용되며 원본 파일은 삭제되지 않습니다)',
+        '确定清空当前清单吗？\n（只影响当前清单，不会删除原始文件）': '현재 목록을 비우시겠습니까?\n(현재 목록에만 적용되며 원본 파일은 삭제되지 않습니다)',
+        '无法打开图片：%s（%s）': '이미지를 열 수 없습니다: %s (%s)',
+        '图片中没有可用内容：%s': '이미지에 사용할 수 있는 내용이 없습니다: %s',
+        'OFD 解析模块不可用：%s': 'OFD 파서 모듈을 사용할 수 없습니다: %s',
+        '无法读取 OFD 发票：%s（%s）': 'OFD 청구서를 읽을 수 없습니다: %s (%s)',
+        'OFD 中没有页面：%s': 'OFD에 페이지가 없습니다: %s',
+        'XML 解析模块不可用：%s': 'XML 파서 모듈을 사용할 수 없습니다: %s',
+        '无法读取 XML 发票：%s（%s）': 'XML 청구서를 읽을 수 없습니다: %s (%s)',
+        'XML 发票未能生成打印页：%s': 'XML 청구서의 인쇄 페이지를 생성하지 못했습니다: %s',
+        '压缩包为空或不包含支持的发票文件：%s': '압축 파일이 비어 있거나 지원되는 청구서 파일이 없습니다: %s',
+        '压缩包内容过大，已跳过：%s': '압축 파일 내용이 너무 커서 건너뛰었습니다: %s',
+        '压缩包已加密，无法读取：%s': '압축 파일이 암호화되어 읽을 수 없습니다: %s',
+        '无法读取压缩包：%s（%s）': '압축 파일을 읽을 수 없습니다: %s (%s)',
+        '压缩包内文件过多，已跳过：%s': '압축 파일 안의 파일이 너무 많아 건너뛰었습니다: %s',
+        '不支持的文件类型：%s（支持 PDF、图片、OFD、XML、ZIP）': '지원하지 않는 파일 형식입니다: %s (PDF, 이미지, OFD, XML, ZIP 지원)',
+        '发票源文件不存在，请重新添加：%s': '청구서 원본 파일이 없습니다. 다시 추가하세요: %s',
+        '转换结果不是有效的 PDF：%s': '변환 결과가 유효한 PDF가 아닙니다: %s',
+        '压缩包嵌套过深，已跳过：%s': '압축 파일의 중첩이 너무 깊어 건너뛰었습니다: %s',
+        '压缩包中没有可读取的发票：%s%s': '압축 파일에 읽을 수 있는 청구서가 없습니다: %s%s',
+        '该 XML 不是可识别的发票文件': '이 XML은 인식 가능한 청구서 파일이 아닙니다'},
  'ru': {'不能覆盖原始发票，请另选文件名。': 'Выберите другое имя файла, чтобы сохранить исходный счёт без изменений.',
-        '添加发票': 'Добавить PDF',
+        '添加发票': 'Добавить счета',
         '间距': 'Интервал',
         '金额页脚': 'Итоги по страницам',
         '双击编辑 · Ctrl / Shift 多选': 'Двойной щелчок — изменить · Ctrl / Shift — выбрать несколько',
@@ -891,7 +1008,7 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '发票 %d': 'Счёт %d',
         '等待添加发票': 'Ожидание счетов',
         '导入后自动汇总金额并检查重复': 'После импорта появятся итоги и проверка дубликатов',
-        'Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印': 'Ctrl + O Добавить PDF    ·    Ctrl + E Экспорт    ·    Ctrl + '
+        'Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印': 'Ctrl + O Добавить счета    ·    Ctrl + E Экспорт    ·    Ctrl + '
                                                                  'P Печать',
         '发票合并打印助手': 'Объединение и печать счетов',
         '发票合并打印助手_error.log': 'invoice_print_error.log',
@@ -943,7 +1060,7 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '删除': 'Удалить',
         '可按住 Ctrl / Shift 多选后批量移除；行末「删除」移除单张': 'Ctrl / Shift позволяет выбрать несколько счетов; «Удалить» в конце строки '
                                                'убирает один.',
-        '已移除 %s（可重新添加恢复）': 'Удалено: %s (добавьте PDF снова, чтобы восстановить).',
+        '已移除 %s（可重新添加恢复）': 'Удалено: %s (добавьте счёт снова, чтобы восстановить).',
         '请先选择要移除的发票（可按住 Ctrl / Shift 多选）。': 'Выберите счета для удаления (Ctrl / Shift — несколько).',
         '已移除 %d 张发票。': 'Удалено счетов: %d.',
         '清空': 'Очистить',
@@ -1182,9 +1299,48 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '【金额识别】': '[Amount recognition]',
         '【重复发票】': '[Duplicates]',
         '【打印设置建议】': '[Print settings]',
-        '【数据安全】': '[Data & privacy]'},
+        '【数据安全】': '[Data & privacy]',
+        '添加发票开始合并': 'Добавьте счета, чтобы начать объединение',
+        '支持 PDF、图片、OFD、XML、ZIP，可多选或导入整个文件夹': 'Поддерживаются PDF, изображения, OFD, XML и ZIP; можно выбрать несколько файлов или добавить всю папку',
+        '选择发票文件': 'Выбрать файлы счетов',
+        '选择发票文件（可多选）': 'Выберите файлы счетов (можно несколько)',
+        '发票文件': 'Файлы счетов',
+        '图片发票文件': 'Счета-изображения',
+        'OFD 电子发票': 'Электронные счета OFD',
+        'XML 发票': 'Счета XML',
+        'ZIP 压缩包': 'ZIP-архивы',
+        '选择包含发票文件的文件夹': 'Выберите папку с файлами счетов',
+        '没有找到发票文件': 'Файлы счетов не найдены',
+        '该文件夹中没有支持的发票文件（PDF、图片、OFD、XML、ZIP）。': 'В этой папке нет поддерживаемых файлов счетов (PDF, изображения, OFD, XML, ZIP).',
+        '请先添加发票。': 'Сначала добавьте счета.',
+        ' ｜ 格式：%s': ' ｜ Формат: %s',
+        '图片': 'Изображение',
+        'OFD 已转换为打印页，请核对版式。': 'OFD преобразован в страницу для печати; проверьте расположение элементов.',
+        'XML 发票已按结构化数据生成打印页，请核对。': 'Страница для печати сформирована из структурированных данных счёта XML; проверьте её.',
+        '所有发票文件（PDF、图片、OFD、XML、ZIP）均在本机处理，不联网、不上传；原始发票不会被修改。': 'Все файлы счетов (PDF, изображения, OFD, XML, ZIP) обрабатываются локально, без подключения к сети и загрузки; исходные счета не изменяются.',
+        '确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始文件）': 'Удалить выбранные счета (%d) из списка?\n(Изменяется только текущий список; исходные файлы не удаляются.)',
+        '确定清空当前清单吗？\n（只影响当前清单，不会删除原始文件）': 'Очистить текущий список?\n(Изменяется только текущий список; исходные файлы не удаляются.)',
+        '无法打开图片：%s（%s）': 'Не удалось открыть изображение: %s (%s)',
+        '图片中没有可用内容：%s': 'В изображении нет пригодного содержимого: %s',
+        'OFD 解析模块不可用：%s': 'Модуль разбора OFD недоступен: %s',
+        '无法读取 OFD 发票：%s（%s）': 'Не удалось прочитать счёт OFD: %s (%s)',
+        'OFD 中没有页面：%s': 'В файле OFD нет страниц: %s',
+        'XML 解析模块不可用：%s': 'Модуль разбора XML недоступен: %s',
+        '无法读取 XML 发票：%s（%s）': 'Не удалось прочитать счёт XML: %s (%s)',
+        'XML 发票未能生成打印页：%s': 'Не удалось сформировать страницу для печати из счёта XML: %s',
+        '压缩包为空或不包含支持的发票文件：%s': 'Архив пуст или не содержит поддерживаемых файлов счетов: %s',
+        '压缩包内容过大，已跳过：%s': 'Содержимое архива слишком велико, архив пропущен: %s',
+        '压缩包已加密，无法读取：%s': 'Архив зашифрован и не может быть прочитан: %s',
+        '无法读取压缩包：%s（%s）': 'Не удалось прочитать архив: %s (%s)',
+        '压缩包内文件过多，已跳过：%s': 'В архиве слишком много файлов, архив пропущен: %s',
+        '不支持的文件类型：%s（支持 PDF、图片、OFD、XML、ZIP）': 'Неподдерживаемый тип файла: %s (поддерживаются PDF, изображения, OFD, XML, ZIP)',
+        '发票源文件不存在，请重新添加：%s': 'Исходный файл счёта не найден; добавьте его заново: %s',
+        '转换结果不是有效的 PDF：%s': 'Результат преобразования не является корректным PDF: %s',
+        '压缩包嵌套过深，已跳过：%s': 'Слишком глубокая вложенность архива, архив пропущен: %s',
+        '压缩包中没有可读取的发票：%s%s': 'В архиве нет читаемых счетов: %s%s',
+        '该 XML 不是可识别的发票文件': 'Этот XML-файл не распознан как счёт'},
  'es': {'不能覆盖原始发票，请另选文件名。': 'Elija otro nombre de archivo para conservar la factura original.',
-        '添加发票': 'Añadir PDF',
+        '添加发票': 'Añadir facturas',
         '间距': 'Espaciado',
         '金额页脚': 'Totales por página',
         '双击编辑 · Ctrl / Shift 多选': 'Doble clic para editar · Ctrl / Mayús para seleccionar varios',
@@ -1196,7 +1352,7 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '发票 %d': 'Factura %d',
         '等待添加发票': 'Esperando facturas',
         '导入后自动汇总金额并检查重复': 'Los totales y duplicados aparecen al importar',
-        'Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印': 'Ctrl + O Añadir PDF    ·    Ctrl + E Exportar    ·    Ctrl + P '
+        'Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印': 'Ctrl + O Añadir facturas    ·    Ctrl + E Exportar    ·    Ctrl + P '
                                                                  'Imprimir',
         '发票合并打印助手': 'Combinar e imprimir facturas',
         '发票合并打印助手_error.log': 'invoice_print_error.log',
@@ -1253,7 +1409,7 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '删除': 'Eliminar',
         '可按住 Ctrl / Shift 多选后批量移除；行末「删除」移除单张': 'Use Ctrl / Mayús para seleccionar varias y quitarlas; [Eliminar] al final de la '
                                                'fila quita una sola.',
-        '已移除 %s（可重新添加恢复）': 'Se quitó %s (vuelva a añadir el PDF para recuperarlo).',
+        '已移除 %s（可重新添加恢复）': 'Se quitó %s (vuelva a añadir la factura para recuperarla).',
         '请先选择要移除的发票（可按住 Ctrl / Shift 多选）。': 'Seleccione las facturas que desea quitar (Ctrl / Mayús para varias).',
         '已移除 %d 张发票。': 'Se quitaron %d facturas.',
         '清空': 'Vaciar',
@@ -1492,9 +1648,48 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '【金额识别】': '[Amount recognition]',
         '【重复发票】': '[Duplicates]',
         '【打印设置建议】': '[Print settings]',
-        '【数据安全】': '[Data & privacy]'},
+        '【数据安全】': '[Data & privacy]',
+        '添加发票开始合并': 'Añada facturas para empezar',
+        '支持 PDF、图片、OFD、XML、ZIP，可多选或导入整个文件夹': 'PDF, imágenes, OFD, XML y ZIP; seleccione varios archivos o importe una carpeta completa',
+        '选择发票文件': 'Elegir archivos de factura',
+        '选择发票文件（可多选）': 'Seleccione archivos de factura (puede elegir varios)',
+        '发票文件': 'Archivos de factura',
+        '图片发票文件': 'Archivos de factura de imagen',
+        'OFD 电子发票': 'Facturas electrónicas OFD',
+        'XML 发票': 'Facturas XML',
+        'ZIP 压缩包': 'Archivos ZIP',
+        '选择包含发票文件的文件夹': 'Seleccione una carpeta que contenga facturas',
+        '没有找到发票文件': 'No se encontraron archivos de factura',
+        '该文件夹中没有支持的发票文件（PDF、图片、OFD、XML、ZIP）。': 'Esta carpeta no contiene archivos de factura compatibles (PDF, imágenes, OFD, XML, ZIP).',
+        '请先添加发票。': 'Añada facturas primero.',
+        ' ｜ 格式：%s': ' ｜ Formato: %s',
+        '图片': 'Imagen',
+        'OFD 已转换为打印页，请核对版式。': 'Convertido desde OFD; revise la disposición antes de imprimir.',
+        'XML 发票已按结构化数据生成打印页，请核对。': 'Se generó una página imprimible con los datos estructurados de la factura XML. Revísela.',
+        '所有发票文件（PDF、图片、OFD、XML、ZIP）均在本机处理，不联网、不上传；原始发票不会被修改。': 'Todos los archivos de factura (PDF, imágenes, OFD, XML, ZIP) se procesan en este equipo; no se envían a Internet ni se suben, y las facturas originales no se modifican.',
+        '确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始文件）': '¿Quitar las %d facturas seleccionadas de la lista?\n(Solo afecta a la lista actual; no se eliminarán los archivos originales.)',
+        '确定清空当前清单吗？\n（只影响当前清单，不会删除原始文件）': '¿Vaciar la lista actual?\n(Solo afecta a la lista actual; no se eliminarán los archivos originales.)',
+        '无法打开图片：%s（%s）': 'No se puede abrir la imagen: %s (%s)',
+        '图片中没有可用内容：%s': 'La imagen no tiene contenido utilizable: %s',
+        'OFD 解析模块不可用：%s': 'El módulo de análisis OFD no está disponible: %s',
+        '无法读取 OFD 发票：%s（%s）': 'No se puede leer la factura OFD: %s (%s)',
+        'OFD 中没有页面：%s': 'El archivo OFD no tiene páginas: %s',
+        'XML 解析模块不可用：%s': 'El módulo de análisis XML no está disponible: %s',
+        '无法读取 XML 发票：%s（%s）': 'No se puede leer la factura XML: %s (%s)',
+        'XML 发票未能生成打印页：%s': 'No se pudo generar la página imprimible de la factura XML: %s',
+        '压缩包为空或不包含支持的发票文件：%s': 'El archivo ZIP está vacío o no contiene facturas compatibles: %s',
+        '压缩包内容过大，已跳过：%s': 'El contenido del archivo ZIP es demasiado grande; se omitió: %s',
+        '压缩包已加密，无法读取：%s': 'El archivo ZIP está cifrado y no se puede leer: %s',
+        '无法读取压缩包：%s（%s）': 'No se puede leer el archivo ZIP: %s (%s)',
+        '压缩包内文件过多，已跳过：%s': 'El archivo ZIP contiene demasiados archivos; se omitió: %s',
+        '不支持的文件类型：%s（支持 PDF、图片、OFD、XML、ZIP）': 'Tipo de archivo no compatible: %s (formatos admitidos: PDF, imágenes, OFD, XML, ZIP)',
+        '发票源文件不存在，请重新添加：%s': 'No se encuentra el archivo original de la factura; vuelva a añadirla: %s',
+        '转换结果不是有效的 PDF：%s': 'La conversión no produjo un PDF válido: %s',
+        '压缩包嵌套过深，已跳过：%s': 'La anidación del archivo ZIP es demasiado profunda; se omitió: %s',
+        '压缩包中没有可读取的发票：%s%s': 'No hay facturas legibles en el archivo ZIP: %s%s',
+        '该 XML 不是可识别的发票文件': 'Este archivo XML no es una factura reconocible'},
  'fr': {'不能覆盖原始发票，请另选文件名。': 'Choisissez un autre nom de fichier pour conserver la facture d’origine.',
-        '添加发票': 'Ajouter des PDF',
+        '添加发票': 'Ajouter des factures',
         '间距': 'Espacement',
         '金额页脚': 'Totaux par page',
         '双击编辑 · Ctrl / Shift 多选': 'Double-clic pour modifier · Ctrl / Maj pour sélectionner plusieurs éléments',
@@ -1506,7 +1701,7 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '发票 %d': 'Facture %d',
         '等待添加发票': 'En attente de factures',
         '导入后自动汇总金额并检查重复': 'Les totaux et doublons apparaissent après l’importation',
-        'Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印': 'Ctrl + O Ajouter des PDF    ·    Ctrl + E Exporter    ·    '
+        'Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印': 'Ctrl + O Ajouter des factures    ·    Ctrl + E Exporter    ·    '
                                                                  'Ctrl + P Imprimer',
         '发票合并打印助手': 'Fusionner et imprimer des factures',
         '发票合并打印助手_error.log': 'invoice_print_error.log',
@@ -1563,7 +1758,7 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '删除': 'Supprimer',
         '可按住 Ctrl / Shift 多选后批量移除；行末「删除」移除单张': 'Ctrl / Maj pour sélectionner et retirer plusieurs lignes ; [Supprimer] en fin de '
                                                'ligne n’en retire qu’une.',
-        '已移除 %s（可重新添加恢复）': '%s retiré (ajoutez de nouveau le PDF pour le restaurer).',
+        '已移除 %s（可重新添加恢复）': '%s retiré (ajoutez de nouveau la facture pour le restaurer).',
         '请先选择要移除的发票（可按住 Ctrl / Shift 多选）。': 'Sélectionnez les factures à retirer (Ctrl / Maj pour plusieurs).',
         '已移除 %d 张发票。': '%d facture(s) retirée(s).',
         '清空': 'Vider',
@@ -1802,9 +1997,48 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '【金额识别】': '[Amount recognition]',
         '【重复发票】': '[Duplicates]',
         '【打印设置建议】': '[Print settings]',
-        '【数据安全】': '[Data & privacy]'},
+        '【数据安全】': '[Data & privacy]',
+        '添加发票开始合并': 'Ajoutez des factures pour commencer',
+        '支持 PDF、图片、OFD、XML、ZIP，可多选或导入整个文件夹': 'PDF, images, OFD, XML et ZIP ; sélectionnez plusieurs fichiers ou importez un dossier entier',
+        '选择发票文件': 'Choisir des fichiers de facture',
+        '选择发票文件（可多选）': 'Sélectionnez des fichiers de facture (plusieurs choix possibles)',
+        '发票文件': 'Fichiers de facture',
+        '图片发票文件': 'Fichiers de facture image',
+        'OFD 电子发票': 'Factures électroniques OFD',
+        'XML 发票': 'Factures XML',
+        'ZIP 压缩包': 'Archives ZIP',
+        '选择包含发票文件的文件夹': 'Sélectionnez un dossier contenant des factures',
+        '没有找到发票文件': 'Aucun fichier de facture trouvé',
+        '该文件夹中没有支持的发票文件（PDF、图片、OFD、XML、ZIP）。': 'Ce dossier ne contient aucun fichier de facture pris en charge (PDF, images, OFD, XML, ZIP).',
+        '请先添加发票。': 'Ajoutez d’abord des factures.',
+        ' ｜ 格式：%s': ' ｜ Format : %s',
+        '图片': 'Image',
+        'OFD 已转换为打印页，请核对版式。': 'Fichier OFD converti en page imprimable ; vérifiez la mise en page.',
+        'XML 发票已按结构化数据生成打印页，请核对。': 'Une page imprimable a été générée à partir des données structurées de la facture XML. Veuillez vérifier.',
+        '所有发票文件（PDF、图片、OFD、XML、ZIP）均在本机处理，不联网、不上传；原始发票不会被修改。': 'Tous les fichiers de facture (PDF, images, OFD, XML, ZIP) sont traités sur cet ordinateur, sans connexion réseau ni envoi en ligne ; les factures originales ne sont jamais modifiées.',
+        '确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始文件）': 'Retirer les %d factures sélectionnées de la liste ?\n(Seule la liste actuelle est modifiée ; les fichiers originaux ne sont pas supprimés.)',
+        '确定清空当前清单吗？\n（只影响当前清单，不会删除原始文件）': 'Vider la liste actuelle ?\n(Seule la liste actuelle est modifiée ; les fichiers originaux ne sont pas supprimés.)',
+        '无法打开图片：%s（%s）': 'Impossible d’ouvrir l’image : %s (%s)',
+        '图片中没有可用内容：%s': 'L’image ne contient aucun contenu exploitable : %s',
+        'OFD 解析模块不可用：%s': 'Module d’analyse OFD indisponible : %s',
+        '无法读取 OFD 发票：%s（%s）': 'Impossible de lire la facture OFD : %s (%s)',
+        'OFD 中没有页面：%s': 'Le fichier OFD ne contient aucune page : %s',
+        'XML 解析模块不可用：%s': 'Module d’analyse XML indisponible : %s',
+        '无法读取 XML 发票：%s（%s）': 'Impossible de lire la facture XML : %s (%s)',
+        'XML 发票未能生成打印页：%s': 'Impossible de générer la page imprimable de la facture XML : %s',
+        '压缩包为空或不包含支持的发票文件：%s': 'L’archive est vide ou ne contient aucun fichier de facture pris en charge : %s',
+        '压缩包内容过大，已跳过：%s': 'Le contenu de l’archive est trop volumineux ; archive ignorée : %s',
+        '压缩包已加密，无法读取：%s': 'L’archive est chiffrée et ne peut pas être lue : %s',
+        '无法读取压缩包：%s（%s）': 'Impossible de lire l’archive : %s (%s)',
+        '压缩包内文件过多，已跳过：%s': 'L’archive contient trop de fichiers ; archive ignorée : %s',
+        '不支持的文件类型：%s（支持 PDF、图片、OFD、XML、ZIP）': 'Type de fichier non pris en charge : %s (PDF, images, OFD, XML et ZIP pris en charge)',
+        '发票源文件不存在，请重新添加：%s': 'Le fichier source de la facture est introuvable ; ajoutez-le de nouveau : %s',
+        '转换结果不是有效的 PDF：%s': 'La conversion n’a pas produit de PDF valide : %s',
+        '压缩包嵌套过深，已跳过：%s': 'L’imbrication des archives est trop profonde ; archive ignorée : %s',
+        '压缩包中没有可读取的发票：%s%s': 'Aucune facture lisible dans l’archive : %s%s',
+        '该 XML 不是可识别的发票文件': 'Ce fichier XML n’est pas une facture reconnue'},
  'de': {'不能覆盖原始发票，请另选文件名。': 'Wählen Sie einen anderen Dateinamen, damit die Originalrechnung erhalten bleibt.',
-        '添加发票': 'PDFs hinzufügen',
+        '添加发票': 'Rechnungen hinzufügen',
         '间距': 'Abstand',
         '金额页脚': 'Seitensummen',
         '双击编辑 · Ctrl / Shift 多选': 'Zum Bearbeiten doppelklicken · Strg / Umschalt für Mehrfachauswahl',
@@ -1870,7 +2104,7 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '删除': 'Löschen',
         '可按住 Ctrl / Shift 多选后批量移除；行末「删除」移除单张': 'Mit Strg / Umschalt mehrere auswählen und entfernen; „Löschen“ am Zeilenende '
                                                'entfernt nur eine Rechnung.',
-        '已移除 %s（可重新添加恢复）': '%s entfernt (PDF erneut hinzufügen, um es wiederherzustellen).',
+        '已移除 %s（可重新添加恢复）': '%s entfernt (die Rechnung erneut hinzufügen, um sie wiederherzustellen).',
         '请先选择要移除的发票（可按住 Ctrl / Shift 多选）。': 'Rechnungen zum Entfernen auswählen (Strg / Umschalt für mehrere).',
         '已移除 %d 张发票。': '%d Rechnung(en) entfernt.',
         '清空': 'Leeren',
@@ -2109,7 +2343,46 @@ TRANSLATIONS = {'zh-TW': {'不能覆盖原始发票，请另选文件名。': '�
         '【金额识别】': '[Amount recognition]',
         '【重复发票】': '[Duplicates]',
         '【打印设置建议】': '[Print settings]',
-        '【数据安全】': '[Data & privacy]'}}
+        '【数据安全】': '[Data & privacy]',
+        '添加发票开始合并': 'Rechnungen hinzufügen, um zu beginnen',
+        '支持 PDF、图片、OFD、XML、ZIP，可多选或导入整个文件夹': 'PDF, Bilder, OFD, XML und ZIP; mehrere Dateien auswählen oder einen ganzen Ordner hinzufügen',
+        '选择发票文件': 'Rechnungsdateien auswählen',
+        '选择发票文件（可多选）': 'Rechnungsdateien auswählen (Mehrfachauswahl möglich)',
+        '发票文件': 'Rechnungsdateien',
+        '图片发票文件': 'Bildrechnungen',
+        'OFD 电子发票': 'OFD-E-Rechnungen',
+        'XML 发票': 'XML-Rechnungen',
+        'ZIP 压缩包': 'ZIP-Archive',
+        '选择包含发票文件的文件夹': 'Ordner mit Rechnungsdateien auswählen',
+        '没有找到发票文件': 'Keine Rechnungsdateien gefunden',
+        '该文件夹中没有支持的发票文件（PDF、图片、OFD、XML、ZIP）。': 'Dieser Ordner enthält keine unterstützten Rechnungsdateien (PDF, Bilder, OFD, XML, ZIP).',
+        '请先添加发票。': 'Bitte zuerst Rechnungen hinzufügen.',
+        ' ｜ 格式：%s': ' ｜ Format: %s',
+        '图片': 'Bild',
+        'OFD 已转换为打印页，请核对版式。': 'Aus OFD in eine Druckseite umgewandelt; bitte das Layout prüfen.',
+        'XML 发票已按结构化数据生成打印页，请核对。': 'Aus den strukturierten Daten der XML-Rechnung wurde eine Druckseite erstellt. Bitte prüfen.',
+        '所有发票文件（PDF、图片、OFD、XML、ZIP）均在本机处理，不联网、不上传；原始发票不会被修改。': 'Alle Rechnungsdateien (PDF, Bilder, OFD, XML, ZIP) werden lokal verarbeitet; es wird nichts hochgeladen und die Originalrechnungen werden nie verändert.',
+        '确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始文件）': 'Die ausgewählten %d Rechnung(en) aus der Liste entfernen?\n(Nur die aktuelle Liste ändert sich; die Originaldateien werden nicht gelöscht.)',
+        '确定清空当前清单吗？\n（只影响当前清单，不会删除原始文件）': 'Aktuelle Liste leeren?\n(Nur die aktuelle Liste ändert sich; die Originaldateien werden nicht gelöscht.)',
+        '无法打开图片：%s（%s）': 'Bild kann nicht geöffnet werden: %s (%s)',
+        '图片中没有可用内容：%s': 'Das Bild enthält keine verwertbaren Inhalte: %s',
+        'OFD 解析模块不可用：%s': 'OFD-Parsermodul nicht verfügbar: %s',
+        '无法读取 OFD 发票：%s（%s）': 'OFD-Rechnung kann nicht gelesen werden: %s (%s)',
+        'OFD 中没有页面：%s': 'Die OFD-Datei enthält keine Seiten: %s',
+        'XML 解析模块不可用：%s': 'XML-Parsermodul nicht verfügbar: %s',
+        '无法读取 XML 发票：%s（%s）': 'XML-Rechnung kann nicht gelesen werden: %s (%s)',
+        'XML 发票未能生成打印页：%s': 'Aus der XML-Rechnung konnte keine Druckseite erstellt werden: %s',
+        '压缩包为空或不包含支持的发票文件：%s': 'Das Archiv ist leer oder enthält keine unterstützten Rechnungsdateien: %s',
+        '压缩包内容过大，已跳过：%s': 'Der Archivinhalt ist zu groß; Archiv wurde übersprungen: %s',
+        '压缩包已加密，无法读取：%s': 'Das Archiv ist verschlüsselt und kann nicht gelesen werden: %s',
+        '无法读取压缩包：%s（%s）': 'Archiv kann nicht gelesen werden: %s (%s)',
+        '压缩包内文件过多，已跳过：%s': 'Das Archiv enthält zu viele Dateien; Archiv wurde übersprungen: %s',
+        '不支持的文件类型：%s（支持 PDF、图片、OFD、XML、ZIP）': 'Nicht unterstützter Dateityp: %s (unterstützt werden PDF, Bilder, OFD, XML, ZIP)',
+        '发票源文件不存在，请重新添加：%s': 'Die Quellrechnungsdatei fehlt; bitte erneut hinzufügen: %s',
+        '转换结果不是有效的 PDF：%s': 'Die Umwandlung ergab kein gültiges PDF: %s',
+        '压缩包嵌套过深，已跳过：%s': 'Die Archivverschachtelung ist zu tief; Archiv wurde übersprungen: %s',
+        '压缩包中没有可读取的发票：%s%s': 'Keine lesbaren Rechnungen im Archiv: %s%s',
+        '该 XML 不是可识别的发票文件': 'Diese XML-Datei ist keine erkennbare Rechnung'}}
 
 DYNAMIC_TRANSLATIONS = {'zh-TW': ['已新增 \\1 張發票',
            '已略過 \\1 重複項目',
@@ -2428,114 +2701,407 @@ DYNAMIC_TRANSLATIONS = {'zh-TW': ['已新增 \\1 張發票',
         'Druckauftrag gesendet']}
 
 HELP_TEXTS = {'zh-TW': '【使用步驟】\n'
-          '1. 點擊「＋ 新增發票」，可一次選擇多個 PDF；也可以新增整個資料夾。\n'
-          '2. 發票按清單順序配對：第 1、2 張放在第 1 頁的上下兩半，第 3、4 張放第 2 頁，以此類推。\n'
-          '   可用「排序」按檔案名、開票日期、金額、發票號碼重排；「上移 / 下移」用於自定義順序。\n'
-          '   工具欄還可設定「方向」（縱向/橫向）和「版式」（上下兩張/左右兩張/每頁一張），總額和每頁金額會自動更新。\n'
+          '1. 點擊「＋ 新增發票」，可一次選擇多個發票檔案：PDF、圖片（JPG/JPEG/PNG/BMP/TIFF/WebP/GIF）、OFD 或 XML；\n'
+          '   也可以選擇 ZIP 壓縮檔整包匯入，或點「新增資料夾」匯入資料夾內所有支援的發票檔案。\n'
+          '2. 發票依清單順序配對：第 1、2 張放在第 1 頁的上下兩半，第 3、4 張放第 2 頁，以此類推。\n'
+          '   可用「排序」依檔案名稱、開票日期、金額、發票號碼重排；「上移 / 下移」用於自訂順序。\n'
+          '   工具列還可設定「方向」（縱向/橫向）和「版式」（上下兩張/左右兩張/每頁一張），總額和每頁金額會自動更新。\n'
           '3. 新增發票時自動檢查重複：優先按發票號碼，無號碼時按頁面內容指紋。\n'
-          '4. 雙擊清單中的一行，可以手動補錄或修改發票號碼、日期、金額。\n'
+          '4. 點兩下清單中的一行，可以手動補錄或修改發票號碼、日期、金額。\n'
           '5. 右側列印預覽可點「－ / ＋」或按住 Ctrl 捲動滾輪放大（100% 為適窗，最高 400%），\n'
-          '   放大後拖動畫面或使用滾動條查看細節，點「適應」恢復完整頁面。\n'
-          '6. 點擊「匯出 PDF」保存合併檔案，或點擊「列印」打開列印設定。\n'
+          '   放大後拖曳畫面或使用捲軸查看細節，點「適應」恢復完整頁面。\n'
+          '6. 點擊「匯出 PDF」儲存合併檔案，或點擊「列印」開啟列印設定。\n'
+          '\n'
+          '【支援的發票格式】\n'
+          '· PDF / OFD：每一頁作為一張發票；自動從頁面文字辨識發票號碼、開票日期和價稅合計。\n'
+          '  OFD 會先轉換為列印頁面再預覽／合併，請核對版式。\n'
+          '· 圖片：JPG / JPEG / PNG / BMP / TIFF / WebP / GIF；多頁 TIFF 會依頁面拆成多張發票。\n'
+          '  圖片沒有文字層，會標記「圖片發票」，請點兩下手動輸入發票號碼、日期和金額。\n'
+          '· XML：讀取結構化電子發票資料，產生整潔的列印頁面（一個 XML 檔案 = 一張發票），請核對後再列印。\n'
+          '· ZIP：安全解壓縮後批次匯入其中所有支援的發票，檔名顯示為「壓縮檔.zip / 成員名稱」。\n'
+          '· 原始發票檔案唯讀不改；轉換快取和解壓縮檔案只保存在系統暫存資料夾。\n'
           '\n'
           '【金額識別】\n'
-          '· 自動識別「價稅合計（小寫）」金額，兼容舊版增值稅電子發票和數電票。\n'
-          '· 圖片型發票（掃描件）無法識別文字，會標記「圖片發票」，請雙擊手動錄入金額。\n'
-          '· 金額未識別的發票不會計入合計；分頁金額和頁腳會註明「缺 N 張」。\n'
+          '· 自動辨識「價稅合計（小寫）」金額，相容舊版增值稅電子發票和數電票。\n'
+          '· 圖片型發票（掃描件／截圖）無法辨識文字，會標記「圖片發票」，請點兩下手動輸入金額。\n'
+          '· 金額未辨識的發票不會計入合計；分頁金額和頁尾會註明「缺 N 張」。\n'
           '\n'
           '【重複發票】\n'
-          '· 預設彈窗詢問：可跳過，也可仍然新增；保留下來的重複項會標紅。\n'
-          '· 被跳過的重複項會記錄在「重複檢查」頁，不會計入合計、不會列印。\n'
-          '· 可在清單下方「重複發票」下拉框中改為自動跳過或允許新增。\n'
+          '· 預設彈窗詢問：可略過，也可仍然新增；保留下來的重複項目會標紅。\n'
+          '· 被略過的重複項目會記錄在「重複檢查」頁，不會計入合計、不會列印。\n'
+          '· 可在清單下方「重複發票」下拉選單中改為自動略過或允許新增。\n'
           '\n'
           '【列印設定建議】\n'
-          '· 紙張：可在 A4/A5/B5/Letter/Legal 中選擇；可在主界面設定縱向/橫向、上下兩張/左右兩張/每頁一張，單面列印。\n'
-          '· 勾選「金額頁腳」後，每頁底部會列印頁碼、本頁金額和全部合計。\n'
-          '· 勾選「裁剪虛線」後，兩張發票之間有一條淺灰虛線，沿虛線裁開即可。\n'
+          '· 紙張：可在 A4/A5/B5/Letter/Legal 中選擇；可在主視窗設定縱向/橫向、上下兩張/左右兩張/每頁一張，單面列印。\n'
+          '· 勾選「金額頁尾」後，每頁底部會列印頁碼、本頁金額和全部合計。\n'
+          '· 勾選「裁切虛線」後，兩張發票之間有一條淺灰虛線，沿虛線裁開即可。\n'
           '\n'
-          '【數據安全】\n'
-          '· 所有 PDF 只在本機處理，不會上傳網絡；原始發票檔案不會被修改。',
+          '【資料安全】\n'
+          '· 所有發票檔案（PDF、圖片、OFD、XML、ZIP）只在本機處理，不連網、不上傳；原始發票檔案不會被修改。\n'
+          '· 轉換後的工作檔與解壓縮內容僅保存在系統暫存資料夾。\n',
  'ja': '【使い方】\n'
-       '1. 「＋ PDFを追加」から複数のPDFを選ぶか、「フォルダーを追加」で一括読み込みします。\n'
-       '2. 一覧の順に2枚ずつ組み合わせます。並べ替え、上へ/下へ移動、レイアウト、用紙、向き、余白、間隔を調整できます。\n'
-       '3. プレビューで切り取り線と金額を確認し、「PDFをエクスポート」または「印刷」を選びます。\n'
-       '4. 文字レイヤーのないスキャン画像は金額を自動認識できません。一覧の行をダブルクリックして手動入力してください。申請前に必ず原本と照合してください。\n'
+       '1. 「＋ 請求書を追加」をクリックすると、PDF・画像（JPG/JPEG/PNG/BMP/TIFF/WebP/GIF）・OFD・XML の請求書ファイルを複数まとめて選択できます。\n'
+       '   ZIP アーカイブを一括で読み込むことも、「フォルダーを追加」でフォルダー内の対応ファイルをすべて追加することもできます。\n'
+       '2. 請求書はリストの順に2枚ずつ組み合わせます。1ページ目の上半分と下半分に1・2枚目、2ページ目に3・4枚目という具合です。\n'
+       '   「並べ替え」でファイル名・請求書日付・金額・請求書番号の順に並べ替え、「上に移動 / 下に移動」で任意の順序に調整できます。\n'
+       '   ツールバーでは「向き」（縦向き/横向き）と「レイアウト」（上下2枚/左右2枚/1ページ1枚）も設定でき、合計とページごとの金額は自動で更新されます。\n'
+       '3. 請求書を追加すると重複を自動チェックします。請求書番号を優先し、番号がない場合はページ内容の指紋で判定します。\n'
+       '4. リストの行をダブルクリックすると、請求書番号・請求書日付・金額を手動で入力・修正できます。\n'
+       '5. 右側の印刷プレビューでは「－ / ＋」または Ctrl＋ホイールで拡大できます（100% はウィンドウに合わせた表示、最大 400%）。\n'
+       '   拡大後はドラッグまたはスクロールバーで詳細を確認し、「ウィンドウに合わせる」で元の表示に戻ります。\n'
+       '6. 「PDFをエクスポート」で結合ファイルを保存するか、「印刷」で印刷設定を開きます。\n'
+       '\n'
+       '【対応する請求書形式】\n'
+       '・ PDF / OFD：1ページを1枚の請求書として扱い、ページの文字から請求書番号・請求書日付・税込合計を自動認識します。\n'
+       '  OFD は印刷ページに変換してからプレビュー・結合するため、レイアウトをご確認ください。\n'
+       '・ 画像：JPG / JPEG / PNG / BMP / TIFF / WebP / GIF に対応。複数ページの TIFF はページごとに分割します。\n'
+       '  画像にはテキストレイヤーがないため「画像のみの請求書」と表示されます。行をダブルクリックし、請求書番号・日付・金額を手動で入力してください。\n'
+       '・ XML：構造化された電子請求書データを読み取り、見やすい印刷ページを生成します（XML 1ファイル＝請求書1枚）。印刷前に内容をご確認ください。\n'
+       '・ ZIP：安全に展開し、含まれる対応請求書をまとめて追加します。ファイル名は「アーカイブ.zip / メンバー名」の形式で表示されます。\n'
+       '・ 元の請求書ファイルは変更されません。変換ページや展開したファイルはシステムの一時フォルダーにのみ保存されます。\n'
+       '\n'
+       '【金額認識】\n'
+       '・ 「税込合計」欄（数字表記の金額）を自動で認識し、旧方式の増値税電子請求書と全面デジタル化請求書の両方に対応します。\n'
+       '・ 画像のみの請求書（スキャン画像やスクリーンショット）は文字を認識できないため「画像のみの請求書」と表示されます。行をダブルクリックして金額を手動で入力してください。\n'
+       '・ 金額を認識できなかった請求書は合計に含まれません。ページ金額とフッターに「N件未入力」と表示されます。\n'
        '\n'
        '【重複チェック】\n'
-       '請求書番号を優先し、番号がない場合はページ内容の指紋で重複を確認します。既定では確認ダイアログが表示され、スキップした項目は「重複チェック」タブで確認できます。\n'
+       '・ 既定では確認ダイアログが表示され、スキップするか、そのまま追加するかを選べます。残した重複は赤色で表示されます。\n'
+       '・ スキップした重複は「重複」タブに記録され、合計にも印刷にも含まれません。\n'
+       '・ リスト下部の「重複」ドロップダウンで、自動スキップまたは追加を許可するように変更できます。\n'
+       '\n'
+       '【印刷設定のヒント】\n'
+       '・ 用紙：A4/A5/B5/Letter/Legal から選択できます。メイン画面で縦向き/横向き、上下2枚/左右2枚/1ページ1枚を設定し、片面印刷してください。\n'
+       '・ 「ページ合計」をオンにすると、各ページ下部にページ番号・ページ金額・全体合計が印刷されます。\n'
+       '・ 「裁断線」をオンにすると、2枚の請求書の間に淡い灰色の破線が入るので、線に沿って裁断してください。\n'
        '\n'
        '【データとプライバシー】\n'
-       'PDFはこのPC内だけで処理され、アップロードされません。元のファイルは変更されません。本アプリはGNU AGPL v3に基づいて提供されます。',
+       '・ すべての請求書ファイル（PDF・画像・OFD・XML・ZIP）はこのPC内だけで処理され、ネットワーク接続やアップロードは行いません。元の請求書ファイルは変更されません。\n'
+       '・ 変換後の作業ファイルと展開された内容は、システムの一時フォルダーにのみ保存されます。\n',
  'ko': '【사용 방법】\n'
-       '1. [＋ 청구서 추가]에서 여러 PDF를 선택하거나 [폴더 추가]로 폴더 전체를 가져옵니다.\n'
-       '2. 목록 순서대로 두 장씩 짝지어 배치합니다. 정렬, 위로/아래로 이동, 레이아웃, 용지, 방향, 여백과 간격을 조정할 수 있습니다.\n'
-       '3. 미리보기에서 절취선과 금액을 확인한 뒤 [PDF 내보내기] 또는 [인쇄]를 선택합니다.\n'
-       '4. 텍스트 레이어가 없는 스캔 이미지는 금액을 자동 인식하지 못합니다. 목록의 행을 두 번 클릭해 직접 입력하고, 제출 전에 반드시 원본과 대조하세요.\n'
+       '1. [＋ 청구서 추가]를 클릭하면 PDF, 이미지(JPG/JPEG/PNG/BMP/TIFF/WebP/GIF), OFD, XML 청구서 파일을 여러 개 선택할 수'
+       ' 있습니다.\n'
+       '   ZIP 압축 파일을 통째로 가져오거나 [폴더 추가]로 폴더 안의 지원되는 청구서 파일을 모두 추가할 수도 있습니다.\n'
+       '2. 청구서는 목록 순서대로 두 장씩 짝지어 배치합니다. 1·2번째 청구서는 첫 페이지의 위·아래 절반에, 3·4번째는 두 번째 페이지에 배치되는 방식입니다.\n'
+       '   [정렬]로 파일 이름, 발행일, 금액, 청구서 번호 기준으로 재정렬하고 [위로 이동 / 아래로 이동]으로 원하는 순서를 만들 수 있습니다.\n'
+       '   도구 모음에서 [방향](세로/가로)과 [레이아웃](위아래 두 장/좌우 두 장/페이지당 한 장)을 설정하면 합계와 페이지별 금액이 자동으로 갱신됩니다.\n'
+       '3. 청구서를 추가하면 중복을 자동으로 검사합니다. 청구서 번호를 우선 사용하고 번호가 없으면 페이지 내용 지문으로 판별합니다.\n'
+       '4. 목록의 항목을 두 번 클릭하면 청구서 번호, 발행일, 금액을 직접 입력하거나 수정할 수 있습니다.\n'
+       '5. 오른쪽 인쇄 미리보기에서 [－ / ＋] 또는 Ctrl+휠로 확대할 수 있습니다(100%는 창에 맞춤, 최대 400%).\n'
+       '   확대한 뒤 드래그하거나 스크롤 막대로 세부 내용을 확인하고 [창에 맞춤]을 눌러 전체 페이지로 돌아갑니다.\n'
+       '6. [PDF 내보내기]로 병합 파일을 저장하거나 [인쇄]로 인쇄 설정을 엽니다.\n'
        '\n'
-       '【중복 검사】\n'
-       '청구서 번호를 우선 사용하고 번호가 없으면 페이지 내용 지문으로 중복을 확인합니다. 기본적으로 확인 창이 표시되며, 건너뛴 항목은 [중복 검사] 탭에서 확인할 수 있습니다.\n'
+       '【지원되는 청구서 형식】\n'
+       '· PDF / OFD: 각 페이지를 청구서 한 장으로 처리하며, 페이지의 텍스트에서 청구서 번호, 발행일, 세금 포함 합계를 자동으로 인식합니다.\n'
+       '  OFD는 인쇄 페이지로 변환한 뒤 미리보기와 병합을 진행하므로 레이아웃을 꼭 확인하세요.\n'
+       '· 이미지: JPG / JPEG / PNG / BMP / TIFF / WebP / GIF를 지원하며, 여러 페이지 TIFF는 페이지별로 나누어 청구서를 만듭니다.\n'
+       '  이미지에는 텍스트 레이어가 없어 [이미지 청구서]로 표시됩니다. 항목을 두 번 클릭하여 청구서 번호, 발행일, 금액을 직접 입력하세요.\n'
+       '· XML: 구조화된 전자 청구서 데이터를 읽어 깔끔한 인쇄 페이지를 만듭니다(XML 파일 1개 = 청구서 1장). 인쇄 전에 내용을 확인하세요.\n'
+       '· ZIP: 안전하게 압축을 풀어 포함된 지원 청구서를 한꺼번에 가져오며, 파일 이름은 “압축파일.zip / 포함된 파일 이름” 형식으로 표시됩니다.\n'
+       '· 원본 청구서 파일은 읽기 전용으로 유지되며 수정되지 않습니다. 변환 캐시와 압축 해제 파일은 시스템 임시 폴더에만 보관됩니다.\n'
+       '\n'
+       '【금액 인식】\n'
+       '· “세금 포함 합계” 항목(숫자로 표시된 금액)을 자동으로 인식하며, 기존 부가가치세 전자 청구서와 최신 디지털 전자 청구서를 모두 지원합니다.\n'
+       '· 이미지형 청구서(스캔본/스크린샷)는 텍스트를 인식할 수 없어 [이미지 청구서]로 표시됩니다. 항목을 두 번 클릭하여 금액을 직접 입력하세요.\n'
+       '· 금액을 인식하지 못한 청구서는 합계에 포함되지 않으며, 페이지 금액과 바닥글에 “N장 누락”으로 표시됩니다.\n'
+       '\n'
+       '【중복 청구서】\n'
+       '· 기본적으로 확인 창이 표시되어 건너뛰거나 그대로 추가할 수 있으며, 남겨 둔 중복 항목은 빨간색으로 표시됩니다.\n'
+       '· 건너뛴 중복 항목은 [중복 청구서] 탭에 기록되며 합계와 인쇄에 포함되지 않습니다.\n'
+       '· 목록 아래 [중복 청구서] 드롭다운에서 자동 건너뛰기 또는 중복 허용으로 변경할 수 있습니다.\n'
+       '\n'
+       '【인쇄 설정 안내】\n'
+       '· 용지: A4/A5/B5/Letter/Legal 중에서 선택할 수 있습니다. 기본 화면에서 세로/가로, 위아래 두 장/좌우 두 장/페이지당 한 장을 설정하고'
+       ' 단면으로 인쇄하세요.\n'
+       '· [페이지 합계]를 선택하면 각 페이지 아래에 페이지 번호, 페이지 금액, 전체 합계가 인쇄됩니다.\n'
+       '· [절취선]을 선택하면 두 청구서 사이에 연한 회색 점선이 표시되며, 점선을 따라 자르면 됩니다.\n'
        '\n'
        '【데이터 및 개인정보】\n'
-       'PDF는 이 PC에서만 처리되며 업로드되지 않습니다. 원본 파일은 변경되지 않습니다. 이 앱은 GNU AGPL v3에 따라 제공됩니다.',
+       '· 모든 청구서 파일(PDF, 이미지, OFD, XML, ZIP)은 이 PC에서만 처리되며 네트워크에 연결하거나 업로드하지 않습니다. 원본 청구서 파일은 변경되지'
+       ' 않습니다.\n'
+       '· 변환된 작업 파일과 압축 해제 내용은 시스템 임시 폴더에만 보관됩니다.\n',
  'ru': '【Как пользоваться】\n'
-       '1. Нажмите «＋ Добавить счета», чтобы выбрать несколько PDF, или «Добавить папку», чтобы загрузить папку целиком.\n'
-       '2. Счета объединяются попарно в порядке списка. Можно менять порядок, раскладку, бумагу, ориентацию, поля и интервалы.\n'
-       '3. Проверьте линии разреза и суммы в предварительном просмотре, затем выберите «Экспорт PDF» или «Печать».\n'
-       '4. Сканированные изображения без текстового слоя не распознаются автоматически. Дважды щёлкните строку списка, чтобы '
-       'ввести сумму вручную. Перед сдачей отчётности сверяйте результат с оригиналами.\n'
+       '1. Нажмите «＋ Добавить счета», чтобы выбрать сразу несколько файлов счетов: PDF, изображения'
+       ' (JPG/JPEG/PNG/BMP/TIFF/WebP/GIF), OFD или XML.\n'
+       '   Можно также импортировать весь ZIP-архив целиком или нажать «Добавить папку», чтобы'
+       ' загрузить все поддерживаемые файлы из папки.\n'
+       '2. Счета объединяются попарно в порядке списка: 1-й и 2-й — на верхнюю и нижнюю половины'
+       ' первого листа, 3-й и 4-й — на второй лист и так далее.\n'
+       '   Кнопка «Сортировка» упорядочивает счета по имени файла, дате, сумме или номеру; «Вверх /'
+       ' Вниз» задают произвольный порядок.\n'
+       '   На панели инструментов можно выбрать «Ориентацию» (портрет/альбом) и «Раскладку» (два'
+       ' сверху-снизу/два слева-справа/один на лист); итоги и суммы по страницам пересчитываются'
+       ' автоматически.\n'
+       '3. При добавлении счетов дубликаты проверяются автоматически: сначала по номеру счёта, а при'
+       ' его отсутствии — по отпечатку содержимого страницы.\n'
+       '4. Дважды щёлкните строку списка, чтобы вручную ввести или исправить номер счёта, дату и'
+       ' сумму.\n'
+       '5. В области предпросмотра справа используйте «－ / ＋» или Ctrl+колесо мыши для'
+       ' масштабирования (100 % — по размеру окна, до 400 %).\n'
+       '   После увеличения перетаскивайте изображение или используйте полосы прокрутки, а кнопка'
+       ' «По размеру окна» вернёт весь лист.\n'
+       '6. Нажмите «Экспорт PDF», чтобы сохранить объединённый файл, или «Печать», чтобы открыть'
+       ' настройки печати.\n'
+       '\n'
+       '【Поддерживаемые форматы】\n'
+       '· PDF / OFD: каждая страница считается отдельным счётом; номер счёта, дата и сумма к оплате'
+       ' распознаются из текста страницы.\n'
+       '  OFD сначала преобразуется в страницу для печати, а затем показывается в предпросмотре и'
+       ' объединяется — проверьте расположение элементов.\n'
+       '· Изображения: JPG / JPEG / PNG / BMP / TIFF / WebP / GIF; многостраничный TIFF разбивается'
+       ' на отдельные счета по страницам.\n'
+       '  В изображениях нет текстового слоя, поэтому они помечаются как «Счёт-изображение». Дважды'
+       ' щёлкните строку, чтобы вручную ввести номер счёта, дату и сумму.\n'
+       '· XML: структурированные данные электронного счёта преобразуются в аккуратную страницу для'
+       ' печати (один файл XML = один счёт). Проверьте страницу перед печатью.\n'
+       '· ZIP: безопасно распаковывается, и все поддерживаемые счета из него добавляются в список.'
+       ' Имя показывается в виде «архив.zip / имя файла в архиве».\n'
+       '· Исходные файлы счетов не изменяются. Преобразованные страницы и распакованные файлы'
+       ' хранятся только в системной временной папке.\n'
+       '\n'
+       '【Распознавание сумм】\n'
+       '· Приложение автоматически распознаёт сумму из поля «Итого к оплате» (цифрами) и'
+       ' поддерживает как прежние электронные счета НДС, так и полностью цифровые счета.\n'
+       '· Счета-изображения (сканы и скриншоты) не содержат текстового слоя и помечаются как'
+       ' «Счёт-изображение». Дважды щёлкните строку, чтобы ввести сумму вручную.\n'
+       '· Счета с нераспознанной суммой не включаются в итоги; в сумме страницы и нижнем колонтитуле'
+       ' указывается, сколько сумм не хватает.\n'
        '\n'
        '【Проверка дубликатов】\n'
-       'Сначала сравнивается номер счёта, а при его отсутствии — отпечаток содержимого страницы. По умолчанию приложение '
-       'спрашивает, что делать с дубликатами; пропущенные счета отображаются на вкладке проверки дубликатов.\n'
+       '· По умолчанию появляется окно с выбором: пропустить дубликаты или всё равно добавить их.'
+       ' Оставленные дубликаты выделяются красным.\n'
+       '· Пропущенные дубликаты записываются на вкладке «Дубликаты», не включаются в итоги и не'
+       ' печатаются.\n'
+       '· В раскрывающемся списке «Дубликаты» под списком можно выбрать автоматический пропуск или'
+       ' разрешить добавление.\n'
+       '\n'
+       '【Настройки печати】\n'
+       '· Бумага: A4/A5/B5/Letter/Legal. Ориентацию (портрет/альбом) и раскладку (два'
+       ' сверху-снизу/два слева-справа/один на лист) задайте на главном экране; печать'
+       ' односторонняя.\n'
+       '· Включите «Итоги по страницам», чтобы внизу каждого листа печатались номер страницы, сумма'
+       ' страницы и общий итог.\n'
+       '· Включите «Линия разреза», чтобы между двумя счетами появилась светлая пунктирная линия —'
+       ' разрезайте по ней.\n'
        '\n'
        '【Данные и конфиденциальность】\n'
-       'PDF обрабатываются только на этом ПК и никуда не отправляются. Исходные файлы не изменяются. Приложение распространяется '
-       'по лицензии GNU AGPL v3.',
+       '· Все файлы счетов (PDF, изображения, OFD, XML, ZIP) обрабатываются только локально:'
+       ' приложение не подключается к сети и ничего не загружает. Исходные файлы не изменяются.\n'
+       '· Рабочие файлы после преобразования и распакованное содержимое хранятся только в системной'
+       ' временной папке.\n',
  'es': '【Cómo usar】\n'
-       '1. Pulse «＋ Añadir facturas» para elegir varios PDF o «Añadir carpeta» para importar una carpeta completa.\n'
-       '2. Las facturas se emparejan por orden de lista. Puede cambiar el orden, la disposición, el papel, la orientación, los '
-       'márgenes y el espaciado.\n'
-       '3. Revise las líneas de corte y los importes en la vista previa y elija «Exportar PDF» o «Imprimir».\n'
-       '4. Las imágenes escaneadas sin capa de texto no se reconocen automáticamente. Haga doble clic en una fila para '
-       'introducir el importe manualmente. Compruebe siempre los resultados con las facturas originales.\n'
+       '1. Pulse «＋ Añadir facturas» para seleccionar varios archivos de factura a la vez: PDF,'
+       ' imágenes (JPG/JPEG/PNG/BMP/TIFF/WebP/GIF), OFD o XML.\n'
+       '   También puede importar un archivo ZIP completo o pulsar «Añadir carpeta» para importar'
+       ' todas las facturas compatibles de una carpeta.\n'
+       '2. Las facturas se emparejan por orden de la lista: la 1.ª y la 2.ª van en la mitad superior'
+       ' e inferior de la primera página, la 3.ª y la 4.ª en la segunda, y así sucesivamente.\n'
+       '   «Ordenar» permite ordenar por nombre de archivo, fecha de factura, importe o número de'
+       ' factura; «Subir / Bajar» ajustan el orden manual.\n'
+       '   En la barra de herramientas puede elegir «Orientación» (vertical/horizontal) y'
+       ' «Disposición» (dos arriba-abajo/dos izquierda-derecha/una por página); los totales y los'
+       ' importes por página se actualizan solos.\n'
+       '3. Al añadir facturas se comprueban los duplicados automáticamente: primero por número de'
+       ' factura y, si falta, por la huella del contenido de la página.\n'
+       '4. Haga doble clic en una fila de la lista para introducir o modificar manualmente el número'
+       ' de factura, la fecha y el importe.\n'
+       '5. En la vista previa de la derecha puede ampliar con «－ / ＋» o Ctrl+rueda del ratón (100 %'
+       ' ajusta a la ventana; hasta 400 %).\n'
+       '   Tras ampliar, arrastre o use las barras de desplazamiento para ver los detalles;'
+       ' «Ajustar» vuelve a mostrar la página completa.\n'
+       '6. Pulse «Exportar PDF» para guardar el archivo combinado o «Imprimir» para abrir los'
+       ' ajustes de impresión.\n'
+       '\n'
+       '【Formatos compatibles】\n'
+       '· PDF / OFD: cada página se trata como una factura; el número, la fecha y el total con'
+       ' impuestos se leen del texto de la página.\n'
+       '  Los archivos OFD se convierten primero en una página imprimible para la vista previa y la'
+       ' combinación; revise la disposición.\n'
+       '· Imágenes: JPG / JPEG / PNG / BMP / TIFF / WebP / GIF; los TIFF de varias páginas se'
+       ' dividen por página.\n'
+       '  Las imágenes no tienen capa de texto y se marcan como «Factura de imagen». Haga doble clic'
+       ' en la fila para introducir manualmente el número de factura, la fecha y el importe.\n'
+       '· XML: los datos estructurados de la factura electrónica se leen y se convierten en una'
+       ' página imprimible clara (un archivo XML = una factura). Revísela antes de imprimir.\n'
+       '· ZIP: se descomprime de forma segura y se importan todas las facturas compatibles que'
+       ' contiene. El nombre se muestra como «archivo.zip / nombre del miembro».\n'
+       '· Los archivos originales de las facturas no se modifican. Las páginas convertidas y los'
+       ' archivos extraídos solo se guardan en la carpeta temporal del sistema.\n'
+       '\n'
+       '【Reconocimiento de importes】\n'
+       '· La aplicación reconoce automáticamente el importe de «Total con impuestos» (cifras) y'
+       ' admite tanto las facturas electrónicas de IVA antiguas como las totalmente digitales.\n'
+       '· Las facturas de imagen (escaneos o capturas) no tienen capa de texto y se marcan como'
+       ' «Factura de imagen». Haga doble clic en la fila para introducir el importe manualmente.\n'
+       '· Las facturas con importe no reconocido no se incluyen en los totales; el importe de la'
+       ' página y el pie indican cuántas faltan.\n'
        '\n'
        '【Duplicados】\n'
-       'Se compara primero el número de factura y, si falta, la huella del contenido de la página. De forma predeterminada la '
-       'aplicación pregunta qué hacer con los duplicados; los omitidos aparecen en la pestaña de comprobación.\n'
+       '· De forma predeterminada aparece un diálogo para omitir los duplicados o añadirlos de todos'
+       ' modos; los duplicados conservados se resaltan en rojo.\n'
+       '· Los duplicados omitidos se registran en la pestaña «Duplicadas», no se incluyen en los'
+       ' totales y no se imprimen.\n'
+       '· En la lista desplegable «Facturas duplicadas» situada bajo la lista puede elegir omitir'
+       ' automáticamente o permitir duplicados.\n'
+       '\n'
+       '【Ajustes de impresión】\n'
+       '· Papel: A4/A5/B5/Letter/Legal. En la ventana principal ajuste la orientación'
+       ' (vertical/horizontal) y la disposición (dos arriba-abajo/dos izquierda-derecha/una por'
+       ' página); la impresión es a una cara.\n'
+       '· Marque «Totales por página» para imprimir al pie de cada página el número de página, el'
+       ' importe de esa página y el total general.\n'
+       '· Marque «Línea de corte» para dibujar una línea discontinua gris clara entre las dos'
+       ' facturas y cortar por ella.\n'
        '\n'
        '【Datos y privacidad】\n'
-       'Los PDF se procesan solo en este PC y no se suben a Internet. Los archivos originales no se modifican. La aplicación se '
-       'distribuye bajo GNU AGPL v3.',
+       '· Todos los archivos de factura (PDF, imágenes, OFD, XML, ZIP) se procesan solo en este'
+       ' equipo; no se conecta a Internet ni se sube nada. Los archivos originales no se modifican.\n'
+       '· Los archivos de trabajo convertidos y el contenido extraído se guardan solo en la carpeta'
+       ' temporal del sistema.\n',
  'fr': '【Utilisation】\n'
-       '1. Cliquez sur « ＋ Ajouter des factures » pour choisir plusieurs PDF, ou sur « Ajouter un dossier » pour importer un '
-       'dossier entier.\n'
-       '2. Les factures sont associées deux par deux dans l’ordre de la liste. Vous pouvez modifier l’ordre, la disposition, le '
-       'papier, l’orientation, les marges et l’espacement.\n'
-       '3. Vérifiez les lignes de coupe et les montants dans l’aperçu, puis choisissez « Exporter en PDF » ou « Imprimer ».\n'
-       '4. Les images numérisées sans couche de texte ne sont pas reconnues automatiquement. Double-cliquez sur une ligne pour '
-       'saisir le montant manuellement. Vérifiez toujours le résultat par rapport aux originaux.\n'
+       '1. Cliquez sur « ＋ Ajouter des factures » pour sélectionner plusieurs fichiers de facture à'
+       ' la fois : PDF, images (JPG/JPEG/PNG/BMP/TIFF/WebP/GIF), OFD ou XML.\n'
+       '   Vous pouvez aussi importer une archive ZIP entière ou cliquer sur « Ajouter un dossier »'
+       ' pour importer toutes les factures prises en charge d’un dossier.\n'
+       '2. Les factures sont associées deux par deux dans l’ordre de la liste : la 1re et la 2e sur'
+       ' les moitiés haute et basse de la première page, la 3e et la 4e sur la deuxième, et ainsi de'
+       ' suite.\n'
+       '   « Trier » classe par nom de fichier, date de facture, montant ou numéro de facture ; «'
+       ' Monter / Descendre » règlent l’ordre manuel.\n'
+       '   Dans la barre d’outils, choisissez l’« Orientation » (portrait/paysage) et la «'
+       ' Disposition » (deux haut-bas/deux gauche-droite/une par page) ; les totaux et les montants'
+       ' par page se mettent à jour automatiquement.\n'
+       '3. Les doublons sont vérifiés automatiquement à l’ajout : d’abord par numéro de facture,'
+       ' puis par l’empreinte du contenu de la page s’il est absent.\n'
+       '4. Double-cliquez sur une ligne de la liste pour saisir ou modifier manuellement le numéro'
+       ' de facture, la date et le montant.\n'
+       '5. Dans l’aperçu à droite, utilisez « － / ＋ » ou Ctrl+molette pour zoomer (100 % ajuste à la'
+       ' fenêtre, jusqu’à 400 %).\n'
+       '   Après avoir zoomé, faites glisser l’image ou utilisez les barres de défilement pour voir'
+       ' les détails ; « Ajuster » rétablit la page entière.\n'
+       '6. Cliquez sur « Exporter en PDF » pour enregistrer le fichier fusionné, ou sur « Imprimer »'
+       ' pour ouvrir les paramètres d’impression.\n'
+       '\n'
+       '【Formats pris en charge】\n'
+       '· PDF / OFD : chaque page compte pour une facture ; le numéro, la date et le total TTC sont'
+       ' lus dans le texte de la page.\n'
+       '  Les fichiers OFD sont d’abord convertis en page imprimable pour l’aperçu et la fusion ;'
+       ' vérifiez la mise en page.\n'
+       '· Images : JPG / JPEG / PNG / BMP / TIFF / WebP / GIF ; les TIFF multipages sont découpés'
+       ' page par page.\n'
+       '  Les images n’ont pas de couche de texte et sont marquées « Facture image ». Double-cliquez'
+       ' sur la ligne pour saisir manuellement le numéro de facture, la date et le montant.\n'
+       '· XML : les données structurées de la facture électronique sont lues et converties en une'
+       ' page imprimable claire (un fichier XML = une facture). Vérifiez-la avant d’imprimer.\n'
+       '· ZIP : l’archive est décompressée en toute sécurité et toutes les factures prises en charge'
+       ' qu’elle contient sont importées. Le nom s’affiche sous la forme « archive.zip / membre ».\n'
+       '· Les fichiers de facture d’origine ne sont jamais modifiés. Les pages converties et les'
+       ' fichiers extraits sont conservés uniquement dans le dossier temporaire du système.\n'
+       '\n'
+       '【Reconnaissance des montants】\n'
+       '· L’application lit automatiquement le montant dans « Total TTC » (en chiffres) et prend en'
+       ' charge les anciennes factures électroniques de TVA comme les factures entièrement'
+       ' numériques.\n'
+       '· Les factures image (numérisations ou captures d’écran) n’ont pas de couche de texte et'
+       ' sont marquées « Facture image ». Double-cliquez sur la ligne pour saisir le montant'
+       ' manuellement.\n'
+       '· Les factures dont le montant n’est pas reconnu sont exclues des totaux ; le montant de la'
+       ' page et le pied de page indiquent combien en manquent.\n'
        '\n'
        '【Doublons】\n'
-       'Le numéro de facture est comparé en priorité, puis l’empreinte du contenu de la page s’il est absent. Par défaut, '
-       'l’application demande quoi faire ; les éléments ignorés figurent dans l’onglet de vérification des doublons.\n'
+       '· Par défaut, une boîte de dialogue propose d’ignorer les doublons ou de les ajouter quand'
+       ' même ; les doublons conservés sont surlignés en rouge.\n'
+       '· Les doublons ignorés sont consignés dans l’onglet « Doublons », exclus des totaux et'
+       ' jamais imprimés.\n'
+       '· La liste déroulante « Factures en double » sous la liste permet de choisir l’ignorance'
+       ' automatique ou d’autoriser les doublons.\n'
+       '\n'
+       '【Paramètres d’impression】\n'
+       '· Papier : A4/A5/B5/Letter/Legal. Réglez l’orientation (portrait/paysage) et la disposition'
+       ' (deux haut-bas/deux gauche-droite/une par page) dans la fenêtre principale ; l’impression'
+       ' est recto seul.\n'
+       '· Cochez « Totaux par page » pour imprimer en bas de chaque page le numéro de page, le'
+       ' montant de la page et le total général.\n'
+       '· Cochez « Ligne de coupe » pour tracer une ligne pointillée gris clair entre les deux'
+       ' factures, puis coupez le long de cette ligne.\n'
        '\n'
        '【Données et confidentialité】\n'
-       'Les PDF sont traités uniquement sur ce PC et ne sont jamais envoyés en ligne. Les originaux ne sont pas modifiés. '
-       'L’application est distribuée sous licence GNU AGPL v3.',
+       '· Tous les fichiers de facture (PDF, images, OFD, XML, ZIP) sont traités localement sur cet'
+       ' ordinateur, sans connexion réseau ni envoi en ligne ; les fichiers d’origine ne sont jamais'
+       ' modifiés.\n'
+       '· Les fichiers de travail convertis et le contenu extrait sont conservés uniquement dans le'
+       ' dossier temporaire du système.\n',
  'de': '【Bedienung】\n'
-       '1. Klicken Sie auf „＋ Rechnungen hinzufügen“, um mehrere PDFs auszuwählen, oder auf „Ordner hinzufügen“, um einen ganzen '
-       'Ordner zu importieren.\n'
-       '2. Die Rechnungen werden in Listenreihenfolge paarweise zusammengestellt. Reihenfolge, Layout, Papier, Ausrichtung, '
-       'Ränder und Abstand lassen sich anpassen.\n'
-       '3. Prüfen Sie Schnittlinien und Beträge in der Vorschau und wählen Sie dann „PDF exportieren“ oder „Drucken“.\n'
-       '4. Gescannte Bilder ohne Textebene werden nicht automatisch erkannt. Doppelklicken Sie auf eine Zeile, um den Betrag '
-       'manuell einzutragen. Prüfen Sie die Ergebnisse immer anhand der Originale.\n'
+       '1. Klicken Sie auf „＋ Rechnungen hinzufügen“, um mehrere Rechnungsdateien auf einmal'
+       ' auszuwählen: PDF, Bilder (JPG/JPEG/PNG/BMP/TIFF/WebP/GIF), OFD oder XML.\n'
+       '   Sie können auch ein ganzes ZIP-Archiv importieren oder auf „Ordner hinzufügen“ klicken,'
+       ' um alle unterstützten Rechnungsdateien eines Ordners zu importieren.\n'
+       '2. Die Rechnungen werden in Listenreihenfolge paarweise zusammengestellt: Nr. 1 und 2 auf'
+       ' die obere und untere Hälfte der ersten Seite, Nr. 3 und 4 auf die zweite Seite und so'
+       ' weiter.\n'
+       '   Mit „Sortieren“ ordnen Sie nach Dateiname, Rechnungsdatum, Betrag oder Rechnungsnummer;'
+       ' „Nach oben / Nach unten“ legen eine eigene Reihenfolge fest.\n'
+       '   In der Symbolleiste stellen Sie „Ausrichtung“ (Hoch-/Querformat) und „Layout“ (zwei'
+       ' übereinander/zwei nebeneinander/eine pro Seite) ein; Summen und Seitenbeträge werden'
+       ' automatisch aktualisiert.\n'
+       '3. Beim Hinzufügen werden Duplikate automatisch geprüft: zuerst anhand der Rechnungsnummer,'
+       ' andernfalls anhand des Inhaltsfingerabdrucks der Seite.\n'
+       '4. Doppelklicken Sie auf eine Zeile der Liste, um Rechnungsnummer, Datum und Betrag manuell'
+       ' einzutragen oder zu ändern.\n'
+       '5. In der Druckvorschau rechts können Sie mit „－ / ＋“ oder Strg+Mausrad zoomen (100 % passt'
+       ' ins Fenster, bis 400 %).\n'
+       '   Nach dem Vergrößern ziehen Sie das Bild oder nutzen die Bildlaufleisten; „Einpassen“'
+       ' zeigt wieder die ganze Seite.\n'
+       '6. Klicken Sie auf „PDF exportieren“, um die zusammengeführte Datei zu speichern, oder auf'
+       ' „Drucken“, um die Druckeinstellungen zu öffnen.\n'
+       '\n'
+       '【Unterstützte Formate】\n'
+       '· PDF / OFD: Jede Seite gilt als eine Rechnung; Rechnungsnummer, Datum und Bruttobetrag'
+       ' werden aus dem Seitentext gelesen.\n'
+       '  OFD-Dateien werden zunächst in eine Druckseite umgewandelt und dann angezeigt und'
+       ' zusammengeführt; bitte das Layout prüfen.\n'
+       '· Bilder: JPG / JPEG / PNG / BMP / TIFF / WebP / GIF; mehrseitige TIFF-Dateien werden'
+       ' seitenweise in einzelne Rechnungen aufgeteilt.\n'
+       '  Bilder haben keine Textebene und werden als „Bildrechnung“ gekennzeichnet. Doppelklicken'
+       ' Sie auf die Zeile, um Rechnungsnummer, Datum und Betrag manuell einzutragen.\n'
+       '· XML: Die strukturierten Daten der E-Rechnung werden gelesen und in eine übersichtliche'
+       ' Druckseite umgewandelt (eine XML-Datei = eine Rechnung). Bitte vor dem Drucken prüfen.\n'
+       '· ZIP: Das Archiv wird sicher entpackt und alle enthaltenen unterstützten Rechnungen werden'
+       ' importiert. Der Name wird als „Archiv.zip / Name des Archiveintrags“ angezeigt.\n'
+       '· Die Original-Rechnungsdateien werden nie geändert. Umgewandelte Seiten und entpackte'
+       ' Dateien werden nur im temporären Systemordner gespeichert.\n'
+       '\n'
+       '【Betragserkennung】\n'
+       '· Die App liest den Betrag automatisch aus dem Feld „Gesamtbetrag inkl. Steuer“ (Zahlen) und'
+       ' unterstützt sowohl ältere elektronische Umsatzsteuerrechnungen als auch vollständig'
+       ' digitale Rechnungen.\n'
+       '· Bildrechnungen (Scans oder Screenshots) haben keine Textebene und werden als'
+       ' „Bildrechnung“ gekennzeichnet. Doppelklicken Sie auf die Zeile, um den Betrag manuell'
+       ' einzutragen.\n'
+       '· Rechnungen mit unbekanntem Betrag werden nicht in die Summen einbezogen; Seitenbetrag und'
+       ' Fußzeile geben an, wie viele fehlen.\n'
        '\n'
        '【Duplikate】\n'
-       'Zuerst wird die Rechnungsnummer verglichen, ersatzweise der Seiteninhalt. Standardmäßig fragt die App nach; '
-       'übersprungene Rechnungen werden auf der Registerkarte „Duplikate“ angezeigt.\n'
+       '· Standardmäßig erscheint ein Dialog, in dem Sie Duplikate überspringen oder trotzdem'
+       ' hinzufügen können; behaltene Duplikate werden rot markiert.\n'
+       '· Übersprungene Duplikate werden auf der Registerkarte „Duplikate“ erfasst, nicht in die'
+       ' Summen einbezogen und nicht gedruckt.\n'
+       '· In der Auswahlliste „Doppelte Rechnungen“ unter der Liste können Sie automatisches'
+       ' Überspringen oder das Zulassen von Duplikaten einstellen.\n'
+       '\n'
+       '【Druckeinstellungen】\n'
+       '· Papier: A4/A5/B5/Letter/Legal. Ausrichtung (Hoch-/Querformat) und Layout (zwei'
+       ' übereinander/zwei nebeneinander/eine pro Seite) legen Sie im Hauptfenster fest; gedruckt'
+       ' wird einseitig.\n'
+       '· Mit „Seitensummen“ werden unten auf jeder Seite Seitenzahl, Seitenbetrag und Gesamtsumme'
+       ' gedruckt.\n'
+       '· Mit „Schnittlinie“ erscheint eine hellgraue gestrichelte Linie zwischen den beiden'
+       ' Rechnungen; schneiden Sie entlang dieser Linie.\n'
        '\n'
        '【Daten und Datenschutz】\n'
-       'PDFs werden nur auf diesem PC verarbeitet und nicht hochgeladen. Originaldateien bleiben unverändert. Die App steht '
-       'unter GNU AGPL v3.'}
+       '· Alle Rechnungsdateien (PDF, Bilder, OFD, XML, ZIP) werden nur lokal auf diesem PC'
+       ' verarbeitet; es wird keine Netzwerkverbindung hergestellt und nichts hochgeladen. Die'
+       ' Originaldateien werden nie verändert.\n'
+       '· Umgewandelte Arbeitsdateien und entpackte Inhalte werden nur im temporären Systemordner'
+       ' gespeichert.\n'}
 

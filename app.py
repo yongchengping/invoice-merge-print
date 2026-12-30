@@ -3,10 +3,12 @@
 发票合并打印助手 —— 桌面界面
 
 两张发票合并到一张纸（上下/左右排列），自动计算总金额和每页金额，
-并在添加发票时检查重复。所有 PDF 均在本机处理。
+并在添加发票时检查重复。支持 PDF、图片（JPG/PNG/BMP/TIFF/WebP/GIF）、
+OFD、XML 发票以及 ZIP 压缩包批量导入；所有文件均在本机处理。
 """
 
 import ctypes
+from concurrent.futures import Future
 import datetime
 import json
 import os
@@ -52,7 +54,7 @@ from desktop_ui import (
 
 
 APP_NAME = "发票合并打印助手"
-APP_VERSION = "1.0.4"
+APP_VERSION = "1.1.0"
 CONFIG_DIR = os.path.join(
     os.environ.get("APPDATA", os.path.expanduser("~")), "InvoicePrintAssistant"
 )
@@ -70,6 +72,8 @@ DEFAULT_CONFIG = {
     "layout_mode": "two_vertical",
     "paper_size": "A4",
     "desktop_shortcut_created": False,
+    "print_grayscale": False,
+    "print_fast": True,
 }
 
 CONFIG_VERSION = 2
@@ -293,7 +297,11 @@ def get_printer_names():
         return [], ""
     try:
         flags = win32print.PRINTER_ENUM_LOCAL | win32print.PRINTER_ENUM_CONNECTIONS
-        printers = win32print.EnumPrinters(flags, None, 2)
+        # 只列名称：优先读取 Windows 本地缓存，避免逐台等待离线共享打印机。
+        try:
+            printers = win32print.EnumPrinters(flags, None, 4)
+        except Exception:
+            printers = win32print.EnumPrinters(flags, None, 2)
         names = sorted(
             set(
                 item["pPrinterName"]
@@ -313,6 +321,85 @@ def get_printer_names():
         return names, default
     except Exception:
         return [], ""
+
+
+class PrintCancelled(Exception):
+    """用户停止本次打印，不启动备用打印。"""
+
+
+def render_print_image(page, dpi, grayscale):
+    # 直接生成单通道灰度，驱动即使忽略 DM_COLOR 也不会收到彩色图像。
+    pix = page.get_pixmap(dpi=dpi, colorspace=fitz.csGRAY if grayscale else fitz.csRGB,
+                          alpha=False)
+    return Image.frombytes('L' if grayscale else 'RGB', (pix.width, pix.height), pix.samples_mv)
+
+
+def spool_pages(dc, pages, copies, render, progress, cancelled):
+    """只在打印线程内访问 GDI。逐份输出，缓存限额防止大批量任务耗尽内存。"""
+    def check_cancelled():
+        if cancelled.is_set():
+            raise PrintCancelled()
+
+    check_cancelled()
+    width = dc.GetDeviceCaps(win32con.HORZRES)
+    height = dc.GetDeviceCaps(win32con.VERTRES)
+    if width <= 0 or height <= 0:
+        raise OSError('Invalid printable area')
+    cache = {}
+    remaining = 64 * 1024 * 1024 if copies > 1 else 0
+    total = len(pages) * copies
+    dc.StartDoc(APP_NAME)
+    try:
+        for copy in range(copies):
+            for position, index in enumerate(pages):
+                check_cancelled()
+                progress(copy * len(pages) + position + 1, total, copy + 1)
+                if index in cache:
+                    dib, rect = cache[index]
+                else:
+                    image = render(index)
+                    ratio = min(width / image.width, height / image.height)
+                    w, h = max(1, int(image.width * ratio)), max(1, int(image.height * ratio))
+                    x, y = (width - w) // 2, (height - h) // 2
+                    rect = (x, y, x + w, y + h)
+                    dib = ImageWin.Dib(image)
+                    # Windows DIB 每行四字节对齐；灰度只需单通道，另计调色板。
+                    channels = 1 if image.mode == 'L' else 3
+                    stride = (image.width * channels + 3) // 4 * 4
+                    size = stride * image.height + 1024
+                    if copy == 0 and size <= remaining:
+                        cache[index] = (dib, rect)
+                        remaining -= size
+                    del image
+                check_cancelled()
+                dc.StartPage()
+                handle = dc.GetSafeHdc()
+                if handle:
+                    ctypes.windll.gdi32.SetStretchBltMode(ctypes.c_void_p(handle), 4)
+                dib.draw(handle, rect)
+                dc.EndPage()
+        check_cancelled()
+        dc.EndDoc()
+    except Exception:
+        try:
+            dc.AbortDoc()
+        except Exception:
+            pass
+        raise
+
+
+def save_print_copy(invoices, options, settings, path):
+    """直接打印失败后为手动打印准备所选页，不重复发送或覆盖原文件。"""
+    with core.compose_pdf(invoices, options, page_indices=settings['pages']) as composite:
+        if not settings['grayscale']:
+            composite.save(path)
+            return
+        with fitz.open() as gray:
+            for src in composite.document:
+                pix = src.get_pixmap(dpi=settings['dpi'], colorspace=fitz.csGRAY, alpha=False)
+                dest = gray.new_page(width=src.rect.width, height=src.rect.height)
+                dest.insert_image(dest.rect, pixmap=pix)
+            gray.save(path, deflate=True)
 
 
 def parse_page_range(text, total_pages):
@@ -541,6 +628,14 @@ class InvoiceEditDialog(tk.Toplevel):
         self.entry_no = add_field(2, "发票号码", self.var_no)
         self.entry_date = add_field(3, "开票日期", self.var_date)
         self.entry_amount = add_field(4, "金额（元）", self.var_amount)
+        tk.Label(card, text="发票类型", font=(parent.font_family, 10), fg=INK,
+                 bg=CARD, anchor="w").grid(row=5, column=0, sticky="w")
+        self.category_box = ttk.Combobox(
+            card, state="readonly", values=[i18n.t(c) for c in core.CATEGORY_OPTIONS],
+            font=(parent.font_family, 10),
+        )
+        self.category_box.grid(row=5, column=1, sticky="ew", pady=6, padx=(12, 0))
+        self.category_box.current(core.CATEGORY_OPTIONS.index(invoice.category))
 
         tk.Label(
             card,
@@ -551,7 +646,7 @@ class InvoiceEditDialog(tk.Toplevel):
             anchor="w",
             justify=tk.LEFT,
             wraplength=390,
-        ).grid(row=5, column=0, columnspan=2, sticky="w", pady=(6, 2))
+        ).grid(row=6, column=0, columnspan=2, sticky="w", pady=(6, 2))
 
         hint = i18n.t(
             "日期格式：YYYY-MM-DD；金额可填 1234.56。留空表示未识别。"
@@ -563,7 +658,7 @@ class InvoiceEditDialog(tk.Toplevel):
         self.var_hint.set(hint)
 
         buttons = tk.Frame(card, bg=CARD)
-        buttons.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(16, 0))
+        buttons.grid(row=7, column=0, columnspan=2, sticky="ew", pady=(16, 0))
         ttk.Button(
             buttons, text=i18n.t("重新识别"), command=self._reparse
         ).pack(side=tk.LEFT)
@@ -579,7 +674,8 @@ class InvoiceEditDialog(tk.Toplevel):
 
         i18n.translate_widgets(self)
         card.columnconfigure(1, weight=1)
-        center_window(self, parent, 560, 420)
+        self.update_idletasks()
+        center_window(self, parent, 560, max(460, self.winfo_reqheight()))
         self.grab_set()
         self.protocol("WM_DELETE_WINDOW", self.destroy)
         self.bind("<Escape>", lambda event: self.destroy())
@@ -591,17 +687,11 @@ class InvoiceEditDialog(tk.Toplevel):
 
     def _reparse(self):
         try:
-            items = core.load_pdf(self.invoice.path, self.invoice.pdf_password)
-            target = None
-            for item in items:
-                if item.page_index == self.invoice.page_index:
-                    target = item
-                    break
-            if target is None:
-                raise core.InvoiceError("找不到对应页面")
+            target = core.reparse_invoice(self.invoice)
         except Exception as exc:
             messagebox.showerror(i18n.t("重新识别失败"), str(exc), parent=self)
             return
+        self.category_box.current(core.CATEGORY_OPTIONS.index(target.category))
         self.var_no.set(target.invoice_no)
         self.var_date.set(target.invoice_date)
         self.var_amount.set(
@@ -629,6 +719,7 @@ class InvoiceEditDialog(tk.Toplevel):
         self.result = {
             "invoice_no": no,
             "invoice_date": date_text,
+            "category": core.CATEGORY_OPTIONS[self.category_box.current()],
             "amount": amount,
         }
         self.destroy()
@@ -801,9 +892,20 @@ class PrintSettingsDialog(tk.Toplevel):
             bg=CARD,
         ).pack(side=tk.LEFT, padx=(8, 0))
 
+        modes = tk.Frame(card, bg=CARD)
+        modes.grid(row=4, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        self.var_grayscale = tk.BooleanVar(value=parent.config_data.get('print_grayscale', False))
+        self.var_fast = tk.BooleanVar(value=parent.config_data.get('print_fast', True))
+        self.gray_check = ttk.Checkbutton(modes, text="黑白打印", variable=self.var_grayscale,
+                                          style='Card.TCheckbutton')
+        self.gray_check.pack(side=tk.LEFT, padx=(0, 18))
+        for label, fast in (("快速 (200 dpi)", True), ("高清 (300 dpi)", False)):
+            ttk.Radiobutton(modes, text=label, value=fast, variable=self.var_fast,
+                            style='Card.TRadiobutton').pack(side=tk.LEFT, padx=(0, 10))
+
         tk.Label(
             card,
-            text="纸张：%s；打印方向跟随主界面的「方向」设置（纵向/横向）。"
+            text=i18n.t("纸张：%s；打印方向跟随主界面的「方向」设置（纵向/横向）。")
             % self.paper_name,
             font=(parent.font_family, 8),
             fg=SUBTLE,
@@ -811,7 +913,7 @@ class PrintSettingsDialog(tk.Toplevel):
             anchor="w",
             justify=tk.LEFT,
             wraplength=500,
-        ).grid(row=4, column=0, columnspan=2, sticky="w", pady=(14, 4))
+        ).grid(row=5, column=0, columnspan=2, sticky="w", pady=(14, 4))
 
         buttons = tk.Frame(self, bg=BG)
         buttons.pack(fill=tk.X, padx=16, pady=(0, 14))
@@ -828,7 +930,8 @@ class PrintSettingsDialog(tk.Toplevel):
 
         self._sync_custom_state()
         i18n.translate_widgets(self)
-        center_window(self, parent, 640, 500)
+        self.update_idletasks()
+        center_window(self, parent, max(640, self.winfo_reqwidth()), max(500, self.winfo_reqheight()))
         self.grab_set()
         self.protocol("WM_DELETE_WINDOW", self._cancel)
         self.bind("<Escape>", lambda event: self._cancel())
@@ -887,6 +990,8 @@ class PrintSettingsDialog(tk.Toplevel):
             "printer": printer,
             "copies": copies,
             "pages": pages,
+            "grayscale": self.var_grayscale.get(),
+            "dpi": 200 if self.var_fast.get() else 300,
         }
         self.destroy()
 
@@ -901,7 +1006,7 @@ class PrintSettingsDialog(tk.Toplevel):
 
 PRIVACY_TEXT_ZH = """发票合并打印助手隐私说明
 
-1. PDF 只在本机处理，不会上传给发布者。应用不收集遥测数据。
+1. 所有发票文件（PDF、图片、OFD、XML、ZIP）只在本机处理，不会上传给发布者。应用不收集遥测数据。
 2. 本地偏好保存在 %APPDATA%\\InvoicePrintAssistant\\config.json，包括上次使用的目录。
 3. Windows 负责打印。备用打印可能在 %TEMP% 留下合并 PDF，异常日志可能含本地文件路径。打印完成后可自行删除。
 4. 商店版由 Microsoft Store 更新。独立版仅在配置更新源后查询版本信息。
@@ -909,7 +1014,7 @@ PRIVACY_TEXT_ZH = """发票合并打印助手隐私说明
 
 PRIVACY_TEXT_EN = """Invoice Merge & Print — Privacy
 
-1. PDFs are processed locally and are not uploaded to the publisher. No telemetry is collected.
+1. All invoice files (PDF, images, OFD, XML, ZIP) are processed locally and are not uploaded to the publisher. No telemetry is collected.
 2. Local preferences, including the last folder, are saved in %APPDATA%\\InvoicePrintAssistant\\config.json.
 3. Windows handles printing. Fallback printing may leave a merged PDF in %TEMP%. Error logs may contain file paths. You can remove these files after printing.
 4. Microsoft Store manages Store updates. The standalone build checks versions only when a feed is configured.
@@ -920,7 +1025,7 @@ TERMS_TEXT_ZH = """用户协议（简要）
 1. 本软件按“现状”提供，用于辅助整理和打印发票；请在报销/入账前自行核对金额、发票号码和版式。
 2. 软件不提供财务、税务或法律意见；因使用本软件产生的任何财务后果由使用者自行承担。
 3. 请仅处理你有权使用的发票文件，并遵守公司财务制度及当地法律法规。
-4. 软件为离线工具，不保证第三方 PDF 的识别结果始终准确；图片型发票需人工补录。
+4. 软件为离线工具，不保证第三方发票文件的识别结果始终准确；图片型发票、OFD/XML 转换页需人工核对。
 5. 本应用采用 GNU AGPL v3，许可全文见「开源许可」。本说明不限制该许可赋予的权利。
 6. 示例发票为虚构，不得用于报销、入账或任何真实业务。"""
 
@@ -929,14 +1034,14 @@ TERMS_TEXT_EN = """Terms of Use (summary)
 1. The app is provided "as is" to help organize and print invoices. Verify amounts, invoice numbers, and layout before reimbursement or accounting.
 2. The app does not provide financial, tax, or legal advice. You are responsible for any financial consequences of its use.
 3. Process only invoices you are authorized to use, and comply with company policy and applicable law.
-4. Recognition of third-party PDFs is not guaranteed; image-only invoices must be entered manually.
+4. Recognition of third-party invoice files is not guaranteed; verify image-only invoices and OFD/XML-rendered pages manually.
 5. GNU AGPL v3 applies. See Open source for the full license. These notes do not limit your rights under it.
 6. Sample invoices are fictional and must not be used for reimbursement or accounting."""
 
 
 PRIVACY_TEXT_ZH_TW = r"""發票合併列印助手隱私說明
 
-1. PDF 只在本機處理，不會上傳給發布者。應用不收集遙測數據。
+1. 所有發票檔案（PDF、圖片、OFD、XML、ZIP）只在本機處理，不會上傳給發布者。應用不收集遙測數據。
 2. 本機偏好保存在 %APPDATA%\InvoicePrintAssistant\config.json，包括上次使用的目錄。
 3. Windows 負責列印。備用列印可能在 %TEMP% 留下合併 PDF，異常日誌可能含本機檔案路徑。列印完成後可自行刪除。
 4. 商店版由 Microsoft Store 更新。獨立版僅在設定更新來源後查詢版本資訊。
@@ -947,7 +1052,7 @@ TERMS_TEXT_ZH_TW = """用戶協議（簡要）
 1. 本軟體按「現狀」提供，用於輔助整理和列印發票；請在報銷／入帳前自行核對金額、發票號碼和版式。
 2. 軟體不提供財務、稅務或法律意見；因使用本軟體產生的任何財務後果由使用者自行承擔。
 3. 請僅處理你有權使用的發票檔案，並遵守公司財務制度及當地法律法規。
-4. 軟體為離線工具，不保證第三方 PDF 的識別結果始終準確；圖片型發票需人工補錄。
+4. 軟體為離線工具，不保證第三方發票檔案的識別結果始終準確；圖片型發票、OFD/XML 轉換頁需人工核對。
 5. 本應用採用 GNU AGPL v3，許可全文見「開源許可」。本說明不限制該許可賦予的權利。
 6. 示例發票為虛構，不得用於報銷、入帳或任何真實業務。"""
 
@@ -1048,7 +1153,7 @@ class AboutDialog(tk.Toplevel):
         tk.Label(
             card,
             text=i18n.t(
-                "所有 PDF 均在本机处理，不联网、不上传；原始发票不会被修改。"
+                "所有发票文件（PDF、图片、OFD、XML、ZIP）均在本机处理，不联网、不上传；原始发票不会被修改。"
             ),
             font=(parent.font_family, 9),
             fg=MUTED,
@@ -1240,6 +1345,8 @@ class InvoiceApp(tk.Tk):
         self.skipped_duplicates = []   # [{"invoice": Invoice, "dup_of": str, "reason": str}]
         self.last_dir = self.config_data.get("last_dir", "") or ""
         self.last_printer = ""
+        self._printing = False
+        self._preview_options = None
         self.preview_composite = None
         self.preview_index = 0
         self.preview_base = None       # PIL.Image
@@ -1445,7 +1552,7 @@ class InvoiceApp(tk.Tk):
         sort.pack(fill=tk.X, padx=16, pady=(0, 12))
         self.var_sort = tk.StringVar(value=i18n.t('自定义'))
         self.sort_combo = self._choice(sort, '排序', self.var_sort,
-                                       ('自定义', '文件名', '开票日期', '金额', '发票号码'),
+                                       ('自定义', '文件名', '开票日期', '金额', '发票号码', '发票类型'),
                                        12 if i18n.is_compact_layout() else 8, self._on_sort_change)
         self.sort_reverse = False
         self.btn_sort_dir = self._button(sort, '', self._toggle_sort_direction)
@@ -1470,11 +1577,12 @@ class InvoiceApp(tk.Tk):
 
         tree_wrap = tk.Frame(left, bg=CARD)
         tree_wrap.pack(fill=tk.BOTH, expand=True, padx=12)
-        columns = ('idx', 'file', 'page', 'no', 'date', 'amount', 'status', 'action')
+        columns = ('idx', 'file', 'page', 'no', 'date', 'amount', 'status', 'action', 'category')
         self.tree = ttk.Treeview(tree_wrap, columns=columns, show='headings', selectmode='extended')
         specs = (
-            ('idx', '#', 36, 'center'), ('file', '文件名', 172, 'w'), ('page', '页码', 54, 'center'),
-            ('no', '发票号码', 178, 'w'), ('date', '开票日期', 94, 'center'),
+            ('idx', '#', 36, 'center'), ('file', '文件名', 146, 'w'), ('page', '页码', 54, 'center'),
+            ('no', '发票号码', 168, 'w'), ('date', '开票日期', 94, 'center'),
+            ('category', '发票类型', 104 if i18n.is_compact_layout() else 78, 'center'),
             ('amount', '金额（元）', 110, 'e'), ('status', '状态', 78, 'center'), ('action', '操作', 55, 'center'),
         )
         for key, title, width, anchor in specs:
@@ -1504,12 +1612,19 @@ class InvoiceApp(tk.Tk):
         content.place(relx=0.5, rely=0.5, anchor='center')
         art = self.theme.image('empty', empty_art())
         artwork = tk.Label(content, image=art, bg=CARD, bd=0)
-        title = self._label(content, '添加 PDF 发票开始合并', 17, INK, True)
+        title = self._label(content, '添加发票开始合并', 17, INK, True)
         title.pack()
-        self._label(content, '支持多选文件或导入整个文件夹', 13).pack(pady=(6, 16))
-        self._button(content, '选择 PDF 文件', self._on_add_files, 'plus', 'Accent.TButton').pack()
+        self.lbl_empty_hint = self._label(
+            content, '支持 PDF、图片、OFD、XML、ZIP，可多选或导入整个文件夹', 13
+        )
+        self.lbl_empty_hint.pack(pady=(6, 16))
+        self._button(content, '选择发票文件', self._on_add_files, 'plus', 'Accent.TButton').pack()
 
         def size_empty_art(event):
+            # 俄语/德语等较长提示自动换行，避免在窄窗口中被裁切。
+            wraplength = max(220, event.width - 80)
+            self.lbl_empty_hint.configure(wraplength=wraplength)
+            title.configure(wraplength=wraplength)
             if event.height >= 242:
                 artwork.pack(before=title, pady=(0, 8))
             else:
@@ -1991,6 +2106,7 @@ class InvoiceApp(tk.Tk):
             ("开票日期", "date"),
             ("金额", "amount"),
             ("发票号码", "no"),
+            ("发票类型", "category"),
         )
         for chinese, code in mapping:
             if label in (chinese, i18n.t(chinese)):
@@ -2030,6 +2146,11 @@ class InvoiceApp(tk.Tk):
         for invoice in self.invoices:
             if code == "file":
                 known.append((invoice.file_name.lower(), invoice))
+            elif code == "category":
+                if invoice.category == '未分类':
+                    missing.append(invoice)
+                else:
+                    known.append((i18n.t(invoice.category), invoice))
             elif code == "date":
                 if invoice.invoice_date:
                     known.append((invoice.invoice_date, invoice))
@@ -2067,11 +2188,20 @@ class InvoiceApp(tk.Tk):
 
     def _on_add_files(self):
         initial = self.last_dir if os.path.isdir(self.last_dir) else None
+        image_patterns = "*.jpg *.jpeg *.jfif *.png *.bmp *.tif *.tiff *.webp *.gif"
+        all_patterns = (
+            "*.pdf " + image_patterns + " *.ofd *.xml *.zip"
+        )
         paths = filedialog.askopenfilenames(
             parent=self,
-            title=i18n.t("选择发票 PDF（可多选）"),
+            title=i18n.t("选择发票文件（可多选）"),
             filetypes=(
+                (i18n.t("发票文件"), all_patterns),
                 (i18n.t("PDF 文件"), "*.pdf"),
+                (i18n.t("图片发票文件"), image_patterns),
+                (i18n.t("OFD 电子发票"), "*.ofd"),
+                (i18n.t("XML 发票"), "*.xml"),
+                (i18n.t("ZIP 压缩包"), "*.zip"),
                 (i18n.t("所有文件"), "*.*"),
             ),
             initialdir=initial,
@@ -2084,7 +2214,7 @@ class InvoiceApp(tk.Tk):
         initial = self.last_dir if os.path.isdir(self.last_dir) else None
         folder = filedialog.askdirectory(
             parent=self,
-            title=i18n.t("选择包含发票 PDF 的文件夹"),
+            title=i18n.t("选择包含发票文件的文件夹"),
             initialdir=initial,
         )
         if not folder:
@@ -2093,23 +2223,28 @@ class InvoiceApp(tk.Tk):
             names = [
                 name
                 for name in os.listdir(folder)
-                if name.lower().endswith(".pdf")
+                if not name.startswith(".")
+                and core.is_import_file(name)
                 and os.path.isfile(os.path.join(folder, name))
             ]
         except OSError as exc:
-            messagebox.showerror("无法读取文件夹", str(exc), parent=self)
+            messagebox.showerror(i18n.t("无法读取文件夹"), str(exc), parent=self)
             return
         if not names:
-            messagebox.showinfo("没有找到 PDF", "该文件夹中没有 PDF 文件。", parent=self)
+            messagebox.showinfo(
+                i18n.t("没有找到发票文件"),
+                i18n.t("该文件夹中没有支持的发票文件（PDF、图片、OFD、XML、ZIP）。"),
+                parent=self,
+            )
             return
         names.sort(key=lambda item: item.lower())
         self.last_dir = folder
         self._add_paths([os.path.join(folder, name) for name in names])
 
-    def _prompt_pdf_password(self, path, wrong=False):
+    def _prompt_pdf_password(self, path, wrong=False, display=""):
         title = i18n.t("PDF 密码错误") if wrong else i18n.t("加密的 PDF")
         message = i18n.t("《%s》%s\n请输入打开密码：") % (
-            os.path.basename(path),
+            display or os.path.basename(path),
             i18n.t("密码不正确，请重试。") if wrong else i18n.t("已加密。"),
         )
         return simpledialog.askstring(title, message, show="*", parent=self)
@@ -2117,38 +2252,52 @@ class InvoiceApp(tk.Tk):
     def _add_paths(self, paths):
         if not paths:
             return
-        new_invoices = []
+        # 先把 ZIP 展开成可读取的成员文件；展开失败的文件单独记入 errors。
+        pending = []
         errors = []
+        for raw_path in paths:
+            if core.file_kind(raw_path) == "zip":
+                try:
+                    pending.extend(core.expand_archive(raw_path))
+                except Exception as exc:
+                    errors.append("%s：%s" % (os.path.basename(raw_path), exc))
+            else:
+                pending.append((raw_path, ""))
+        new_invoices = []
         password_cache = {}
-        for path in paths:
+        for path, display_name in pending:
+            shown = display_name or os.path.basename(path)
             password = password_cache.get(path, "")
             attempts = 0
             while True:
                 try:
-                    items = core.load_pdf(path, password or None)
+                    items = core.load_invoice(path, password or None)
                     password_cache[path] = password
+                    if display_name:
+                        for item in items:
+                            item.set_archive_name(display_name)
                     new_invoices.extend(items)
                     break
                 except core.PdfPasswordRequired:
                     attempts += 1
                     if attempts > 3:
-                        errors.append("%s：已加密，超过密码尝试次数" % os.path.basename(path))
+                        errors.append("%s：已加密，超过密码尝试次数" % shown)
                         break
-                    password = self._prompt_pdf_password(path)
+                    password = self._prompt_pdf_password(path, display=shown)
                     if password is None:
-                        errors.append("%s：已跳过（未输入密码）" % os.path.basename(path))
+                        errors.append("%s：已跳过（未输入密码）" % shown)
                         break
                 except core.PdfPasswordWrong:
                     attempts += 1
                     if attempts > 3:
-                        errors.append("%s：密码错误，已跳过" % os.path.basename(path))
+                        errors.append("%s：密码错误，已跳过" % shown)
                         break
-                    password = self._prompt_pdf_password(path, wrong=True)
+                    password = self._prompt_pdf_password(path, wrong=True, display=shown)
                     if password is None:
-                        errors.append("%s：已跳过（密码错误）" % os.path.basename(path))
+                        errors.append("%s：已跳过（密码错误）" % shown)
                         break
                 except Exception as exc:
-                    errors.append("%s：%s" % (os.path.basename(path), exc))
+                    errors.append("%s：%s" % (shown, exc))
                     break
 
         if not new_invoices:
@@ -2232,8 +2381,9 @@ class InvoiceApp(tk.Tk):
 
     def _fit_list(self, event):
         # 窄窗口优先显示金额和操作，其他字段仍可通过横向滚动查看。
-        compact = ('idx', 'file', 'amount', 'status', 'action', 'no', 'date', 'page')
-        display = compact if event.width < 778 else ('#all',)
+        compact = ('idx', 'file', 'category', 'amount', 'action', 'status', 'no', 'date', 'page')
+        wide = ('idx', 'file', 'category', 'page', 'no', 'date', 'amount', 'status', 'action')
+        display = compact if event.width < 850 else wide
         if tuple(self.tree['displaycolumns']) != display:
             self.tree.configure(displaycolumns=display)
             self.tree.xview_moveto(0)
@@ -2278,7 +2428,7 @@ class InvoiceApp(tk.Tk):
             return
         if not messagebox.askyesno(
             i18n.t("移除发票"),
-            i18n.t("确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始 PDF）")
+            i18n.t("确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始文件）")
             % len(selection),
             parent=self,
         ):
@@ -2299,7 +2449,7 @@ class InvoiceApp(tk.Tk):
             return
         if not messagebox.askyesno(
             "清空清单",
-            "确定清空当前清单吗？\n（只影响当前清单，不会删除原始 PDF）",
+            "确定清空当前清单吗？\n（只影响当前清单，不会删除原始文件）",
             parent=self,
         ):
             return
@@ -2363,13 +2513,14 @@ class InvoiceApp(tk.Tk):
         self.wait_window(dialog)
         if dialog.result is None:
             return
+        invoice.category = dialog.result["category"]
         invoice.invoice_no = dialog.result["invoice_no"]
         invoice.invoice_date = dialog.result["invoice_date"]
         new_amount = dialog.result["amount"]
         if new_amount != invoice.amount:
             invoice.amount_manual = True
         invoice.amount = new_amount
-        core.recompute_duplicates(self.invoices)
+        self._apply_sort(refresh=False)
         self._refresh_all()
         self._set_status(
             "已更新 %s 第 %d 页的信息。"
@@ -2440,6 +2591,7 @@ class InvoiceApp(tk.Tk):
                     core.format_money(invoice.amount, empty=i18n.t("未识别")),
                     status,
                     i18n.t("删除"),
+                    i18n.t(invoice.category),
                 ),
                 tags=(tag,),
             )
@@ -2475,6 +2627,8 @@ class InvoiceApp(tk.Tk):
             parts.append(i18n.t("需核对"))
         if invoice.is_image_only:
             parts.append(i18n.t("图片发票"))
+        elif invoice.source_format in ("ofd", "xml"):
+            parts.append(invoice.format_label)
         return " · ".join(parts) if parts else i18n.t("正常")
 
     def _page_amount_text(self, total, missing_count, invoice_count):
@@ -2706,7 +2860,7 @@ class InvoiceApp(tk.Tk):
                     self._short_invoice_no(invoice.invoice_no),
                     core.format_money(invoice.amount, empty=i18n.t("未识别")),
                     "%s → %s"
-                    % (self._short_file_name(invoice.path, 10), target),
+                    % (self._short_file_name(invoice.file_name, 10), target),
                 ),
                 tags=("kept",),
             )
@@ -2729,7 +2883,7 @@ class InvoiceApp(tk.Tk):
                     self._short_invoice_no(invoice.invoice_no),
                     core.format_money(invoice.amount, empty=i18n.t("未识别")),
                     "%s → %s"
-                    % (self._short_file_name(invoice.path, 10), target),
+                    % (self._short_file_name(invoice.file_name, 10), target),
                 ),
                 tags=("skipped",),
             )
@@ -2793,7 +2947,9 @@ class InvoiceApp(tk.Tk):
             )
         if invoice.warning:
             text += i18n.t(" ｜ 提示：%s") % i18n.t(invoice.warning)
-        text += " ｜ %s" % invoice.path
+        text += " ｜ %s" % i18n.t(invoice.category)
+        text += i18n.t(" ｜ 格式：%s") % i18n.t(invoice.format_label)
+        text += " ｜ %s" % invoice.source_label
         self._set_status(text)
 
     # ------------------------------------------------------------------
@@ -2887,6 +3043,7 @@ class InvoiceApp(tk.Tk):
             return
         self._set_busy(False)
         self.preview_composite = composite
+        self._preview_options = options
         if composite.page_count <= 0:
             self.preview_canvas.delete("all")
             return
@@ -3108,7 +3265,7 @@ class InvoiceApp(tk.Tk):
 
     def _confirm_before_output(self):
         if not self.invoices:
-            messagebox.showwarning("没有发票", "请先添加发票 PDF。", parent=self)
+            messagebox.showwarning("没有发票", "请先添加发票。", parent=self)
             return False
         stats = core.summarize(self.invoices, self._per_page())
         if stats.duplicate_count:
@@ -3169,7 +3326,7 @@ class InvoiceApp(tk.Tk):
             self._open_path(path)
 
     def _on_print(self):
-        if not self._confirm_before_output():
+        if self._printing or not self._confirm_before_output():
             return
         total_pages = (
             (len(self.invoices) + self._per_page() - 1) // self._per_page()
@@ -3187,9 +3344,12 @@ class InvoiceApp(tk.Tk):
         if dialog.result is None:
             return
         self.last_printer = dialog.result["printer"]
+        self.config_data['print_grayscale'] = dialog.result['grayscale']
+        self.config_data['print_fast'] = dialog.result['dpi'] == 200
         self._print_direct(dialog.result)
 
-    def _create_printer_dc(self, printer, orientation, paper_size="A4"):
+    @staticmethod
+    def _create_printer_dc(printer, orientation, paper_size="A4", grayscale=False):
         """创建与版式方向、纸张类型一致的打印机 DC。"""
         try:
             hprinter = win32print.OpenPrinter(printer)
@@ -3202,6 +3362,12 @@ class InvoiceApp(tk.Tk):
                     else win32con.DMORIENT_PORTRAIT
                 )
                 devmode.Fields |= win32con.DM_ORIENTATION
+                # 逐份打印由程序控制；只修改本次任务的 DEVMODE，不改系统默认值。
+                devmode.Copies = 1
+                devmode.Fields |= win32con.DM_COPIES
+                if grayscale:
+                    devmode.Color = win32con.DMCOLOR_MONOCHROME
+                    devmode.Fields |= win32con.DM_COLOR
                 paper_code = PAPER_DEVMODE.get(paper_size)
                 if paper_code is not None:
                     devmode.PaperSize = paper_code
@@ -3215,90 +3381,128 @@ class InvoiceApp(tk.Tk):
             dc.CreatePrinterDC(printer)
             return dc
 
+    def _run_print_job(self, settings, options, document, indices):
+        """Tk 和 PyMuPDF 留在主线程；驱动和阻塞的网络打印请求在后台执行。"""
+        window = tk.Toplevel(self)
+        window.title(i18n.t('打印'))
+        window.transient(self)
+        window.configure(bg=CARD)
+        window.resizable(False, False)
+        label = tk.Label(window, text=i18n.td('正在准备打印…'), bg=CARD, fg=INK,
+                         font=(self.font_family, 11))
+        label.pack(pady=(20, 10), padx=18)
+        bar = ttk.Progressbar(window, length=368, maximum=len(indices) * settings['copies'])
+        bar.pack(fill=tk.X, padx=20)
+        cancelled = threading.Event()
+        messages = queue.Queue()
+        result = Future()
+        create_dc = self._create_printer_dc
+
+        def cancel():
+            cancelled.set()
+            stop.state(['disabled'])
+            label.configure(text=i18n.t('正在取消…'))
+
+        stop = ttk.Button(window, text=i18n.t('取 消'), command=cancel)
+        stop.pack(pady=14)
+        window.protocol('WM_DELETE_WINDOW', cancel)
+        window.bind('<Escape>', lambda event: cancel())
+        window.update_idletasks()
+        center_window(window, self, max(420, window.winfo_reqwidth()), max(148, window.winfo_reqheight()))
+        window.grab_set()
+        stop.focus_set()
+
+        def request_image(index):
+            reply = Future()
+            messages.put(('render', (index, reply)))
+            return reply.result()
+
+        def progress(*values):
+            messages.put(('progress', values))
+
+        def worker():
+            try:
+                dc = create_dc(settings['printer'], options.orientation, options.paper_size,
+                               settings['grayscale'])
+                try:
+                    spool_pages(dc, indices, settings['copies'], request_image, progress, cancelled)
+                finally:
+                    # 清理失败不等于作业失败，避免提示用户重复打印已发送的内容。
+                    try:
+                        dc.DeleteDC()
+                    except Exception:
+                        pass
+            except Exception as exc:
+                result.set_exception(exc)
+            else:
+                result.set_result(None)
+
+        def poll():
+            if result.done():
+                window.destroy()
+                return
+            try:
+                kind, values = messages.get_nowait()
+            except queue.Empty:
+                window.after(12, poll)
+                return
+            if kind == 'render':
+                index, reply = values
+                try:
+                    if cancelled.is_set():
+                        raise PrintCancelled()
+                    reply.set_result(render_print_image(document.load_page(index), settings['dpi'],
+                                                        settings['grayscale']))
+                except Exception as exc:
+                    reply.set_exception(exc)
+            elif not cancelled.is_set():
+                text = '正在打印：第 %d / %d 张（第 %d 份）…' % values
+                label.configure(text=i18n.td(text))
+                bar.configure(value=values[0])
+                self._set_status(text)
+            window.after(1, poll)
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except Exception:
+            window.destroy()
+            raise
+        window.after(1, poll)
+        self.wait_window(window)
+        result.result()
+
     def _print_direct(self, settings):
-        """通过 Windows GDI 直接打印合并后的页面。"""
-        printer = settings["printer"]
-        copies = settings["copies"]
-        page_indices = settings["pages"]
-        if not page_indices:
+        printer, copies, page_indices = settings['printer'], settings['copies'], settings['pages']
+        if not page_indices or self._printing:
             return
         options = self._layout_options()
-        composite = None
-        hdc = None
-        started = False
+        owned = None
         error = None
+        self._printing = True
+        pending_preview = self._preview_job is not None
+        if pending_preview:
+            self.after_cancel(self._preview_job)
+            self._preview_job = None
         self._set_busy(True, "正在准备打印…")
         try:
-            composite = core.compose_pdf(self.invoices, options)
-            hdc = self._create_printer_dc(
-                printer, options.orientation, options.paper_size
-            )
-            dpi_x = hdc.GetDeviceCaps(win32con.LOGPIXELSX) or 300
-            printable_w = hdc.GetDeviceCaps(win32con.HORZRES) or int(
-                210.0 / 25.4 * dpi_x
-            )
-            printable_h = hdc.GetDeviceCaps(win32con.VERTRES) or int(
-                297.0 / 25.4 * dpi_x
-            )
-            hdc.StartDoc("%s - 发票合并" % APP_NAME)
-            started = True
-            try:
-                ctypes.windll.gdi32.SetStretchBltMode(hdc.GetSafeHdc(), 4)
-            except Exception:
-                pass
-            total_sheets = len(page_indices) * copies
-            done = 0
-            for copy_index in range(copies):
-                for page_index in page_indices:
-                    page = composite.document.load_page(page_index)
-                    pixmap = page.get_pixmap(dpi=300, alpha=False)
-                    image = Image.frombytes(
-                        "RGB", (pixmap.width, pixmap.height), pixmap.samples
-                    )
-                    ratio = min(
-                        printable_w / float(image.width),
-                        printable_h / float(image.height),
-                    )
-                    draw_w = max(1, int(image.width * ratio))
-                    draw_h = max(1, int(image.height * ratio))
-                    x = max(0, (printable_w - draw_w) // 2)
-                    y = max(0, (printable_h - draw_h) // 2)
-                    done += 1
-                    self._set_status(
-                        "正在打印：第 %d / %d 张（第 %d 份）…"
-                        % (done, total_sheets, copy_index + 1)
-                    )
-                    self.update_idletasks()
-                    hdc.StartPage()
-                    try:
-                        dib = ImageWin.Dib(image)
-                        dib.draw(
-                            hdc.GetSafeHdc(),
-                            (x, y, x + draw_w, y + draw_h),
-                        )
-                    finally:
-                        hdc.EndPage()
-            hdc.EndDoc()
-            started = False
+            # 预览失效时只合成所选页，绝不关闭主界面仍在使用的预览文档。
+            if self.preview_composite is not None and self._preview_options == options:
+                self._run_print_job(settings, options, self.preview_composite.document, page_indices)
+            else:
+                owned = core.compose_pdf(self.invoices, options, page_indices=page_indices)
+                self._run_print_job(settings, options, owned.document, list(range(owned.page_count)))
+        except PrintCancelled:
+            self._set_status(i18n.t('已取消打印'), 'warn')
+            return
         except Exception as exc:
             error = exc
-            if started:
-                try:
-                    hdc.AbortDoc()
-                except Exception:
-                    pass
         finally:
-            if hdc is not None:
-                try:
-                    hdc.DeleteDC()
-                except Exception:
-                    pass
-            if composite is not None:
-                try:
-                    composite.close()
-                except Exception:
-                    pass
+            if owned is not None:
+                owned.close()
+            self._printing = False
             self._set_busy(False)
+            if pending_preview and self._is_preview_active():
+                self._schedule_preview()
 
         if error is not None:
             self._set_status("打印失败：%s" % error, "error")
@@ -3308,10 +3512,12 @@ class InvoiceApp(tk.Tk):
                 % error,
                 parent=self,
             ):
-                self._print_via_shell()
+                self._print_via_shell(settings)
             return
 
-        stats = core.summarize(self.invoices, self._per_page())
+        selected = [inv for i in page_indices for inv in
+                    self.invoices[i * options.per_page:(i + 1) * options.per_page]]
+        stats = core.summarize(selected, options.per_page)
         detail = (
             i18n.t("打印机：%s\n打印页：%s（共 %d 页）\n份数：%d\n发票：%d 张，合计 %s")
             % (
@@ -3325,10 +3531,10 @@ class InvoiceApp(tk.Tk):
                 ),
             )
         )
-        self._set_status(i18n.t("已发送到打印机：%s") % printer, "ok")
+        self._set_status("已发送到打印机：%s" % printer, "ok")
         messagebox.showinfo(i18n.t("已发送打印"), detail, parent=self)
 
-    def _print_via_shell(self):
+    def _print_via_shell(self, settings=None):
         """没有 pywin32 或直接打印失败时，生成临时 PDF 交给系统打印。"""
         temp_dir = os.path.join(tempfile.gettempdir(), "发票合并打印")
         try:
@@ -3337,44 +3543,28 @@ class InvoiceApp(tk.Tk):
             temp_dir = tempfile.gettempdir()
         path = os.path.join(
             temp_dir,
-            "发票合并_%s.pdf" % datetime.datetime.now().strftime("%Y%m%d_%H%M%S"),
+            "发票合并_%s.pdf" % datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f"),
         )
         self._set_busy(True, "正在生成打印文件…")
         try:
-            pages = core.save_merged(self.invoices, path, self._layout_options())
+            if settings is None:
+                core.save_merged(self.invoices, path, self._layout_options())
+            else:
+                save_print_copy(self.invoices, self._layout_options(), settings, path)
+            # 只打开阅读器，防止直接打印失败后意外把全部页发到默认打印机。
+            os.startfile(path)
         except Exception as exc:
-            self._set_busy(False)
             messagebox.showerror("打印文件生成失败", str(exc), parent=self)
             return
-        self._set_busy(False)
-        launched = False
-        try:
-            result = ctypes.windll.shell32.ShellExecuteW(
-                None, "print", path, None, None, 1
-            )
-            launched = result > 32
-        except Exception:
-            launched = False
-        if not launched:
-            try:
-                os.startfile(path)
-            except Exception:
-                pass
-            messagebox.showwarning(
-                "请手动打印",
-                "已生成打印文件并打开：\n%s\n\n请在 PDF 阅读器中按 Ctrl+P 打印。\n"
-                "打印设置：纸张与方向按主界面设置，单面。" % path,
-                parent=self,
-            )
-            self._set_status("打印文件：%s（请手动 Ctrl+P）" % path, "warn")
-            return
-        messagebox.showinfo(
-            "已发送打印",
-            "已生成 %d 页打印文件并调用系统打印：\n%s\n\n"
-            "打印设置请选择：A4 纵向、缩放 100%%、单面。" % (pages, path),
+        finally:
+            self._set_busy(False)
+        messagebox.showwarning(
+            "请手动打印",
+            "已生成打印文件并打开：\n%s\n\n请在 PDF 阅读器中按 Ctrl+P 打印。\n"
+            "打印设置：纸张与方向按主界面设置，单面。" % path,
             parent=self,
         )
-        self._set_status("已发送到系统打印：%s" % path, "ok")
+        self._set_status("打印文件：%s（请手动 Ctrl+P）" % path, "warn")
 
     def _open_path(self, path):
         try:
@@ -3387,6 +3577,8 @@ class InvoiceApp(tk.Tk):
     # ------------------------------------------------------------------
 
     def _on_close(self):
+        if self._printing:
+            return
         try:
             self.config_data["margin_mm"] = float(self.var_margin.get())
             self.config_data["gap_mm"] = float(self.var_gap.get())
@@ -3406,13 +3598,13 @@ class InvoiceApp(tk.Tk):
 
 def main():
     app = InvoiceApp()
-    # 支持把 PDF 拖到 exe 图标上，或命令行传入 PDF 路径直接打开。
-    pdf_args = []
+    # 支持把发票文件（PDF/图片/OFD/XML/ZIP）拖到 exe 图标上，或命令行传入路径直接打开。
+    import_args = []
     for argument in sys.argv[1:]:
-        if argument.lower().endswith(".pdf") and os.path.isfile(argument):
-            pdf_args.append(argument)
-    if pdf_args:
-        app.after(400, lambda: app._add_paths(pdf_args))
+        if core.is_import_file(argument) and os.path.isfile(argument):
+            import_args.append(argument)
+    if import_args:
+        app.after(400, lambda: app._add_paths(import_args))
     app.mainloop()
 
 

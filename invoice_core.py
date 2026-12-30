@@ -3,7 +3,8 @@
 发票合并打印助手 —— 核心逻辑
 
 功能：
-  * 读取 PDF 发票，自动识别发票号码 / 开票日期 / 价税合计金额
+  * 读取 PDF / 图片 / OFD / XML 发票，自动识别发票号码 / 开票日期 / 价税合计金额
+  * 支持 ZIP 压缩包批量导入（压缩包内可混合多种格式）
   * 重复发票检测（优先按发票号码，无号码时按页面内容指纹）
   * 两张发票上下排列合并到一张 A4，可选裁剪虚线和页脚金额
   * 汇总总金额、每张 A4 纸的发票金额、分页明细
@@ -13,15 +14,22 @@
 
 from __future__ import annotations
 
+import atexit
 import hashlib
+import io
 import os
 import re
+import shutil
+import tempfile
+import time
+import zipfile
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from itertools import count
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import fitz  # PyMuPDF
+from PIL import Image, ImageOps
 
 
 # ---------------------------------------------------------------------------
@@ -45,6 +53,34 @@ FOOTER_HEIGHT = 13.0                  # 页脚文字区域高度（pt）
 FOOTER_GAP = 4.0                      # 页脚与发票区域的间距（pt）
 
 MONEY_QUANT = Decimal("0.01")
+
+# 支持导入的发票格式（扩展名统一小写）。
+PDF_EXTENSIONS = (".pdf",)
+IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".jfif", ".png", ".bmp", ".tif", ".tiff", ".webp", ".gif")
+OFD_EXTENSIONS = (".ofd",)
+XML_EXTENSIONS = (".xml",)
+ARCHIVE_EXTENSIONS = (".zip",)
+INVOICE_EXTENSIONS = PDF_EXTENSIONS + IMAGE_EXTENSIONS + OFD_EXTENSIONS + XML_EXTENSIONS
+IMPORT_EXTENSIONS = INVOICE_EXTENSIONS + ARCHIVE_EXTENSIONS
+
+# 图片转 PDF 参数。长边超过上限时等比缩小，避免超大扫描件占满内存。
+IMAGE_MAX_SIDE = 3200
+IMAGE_DPI = 150.0
+IMAGE_JPEG_QUALITY = 90
+_CONVERT_VERSION = "v1"
+
+# 压缩包安全上限，防止误选超大目录或恶意压缩包。
+MAX_ARCHIVE_ENTRIES = 500
+MAX_ARCHIVE_TOTAL_BYTES = 512 * 1024 * 1024
+MAX_ARCHIVE_DEPTH = 2
+
+FORMAT_LABELS = {
+    "pdf": "PDF",
+    "image": "图片",
+    "ofd": "OFD",
+    "xml": "XML",
+    "zip": "ZIP",
+}
 
 _uid_counter = count(1)
 
@@ -301,6 +337,70 @@ def _merge_parse_results(primary, fallback):
 # 发票数据模型
 # ---------------------------------------------------------------------------
 
+# 仅用于清单分类和排序，不参与号码、金额、重复检查或打印原文。
+# 优先使用票面项目而非购销方名称；泛化词和文件名只作最后的提示。
+_CATEGORY_RULES = {
+    '住宿': r'住宿(?:服务|费|业|費|服務)|房费|房費|客房(?:费|服务)|酒店预订|賓館住宿|roomcharge|accommodation',
+    '打车': r'出租(?:汽车|车|客运)|网约(?:出租)?车|网络预约出租汽车|打车|的士费|代驾服务|乘车服务|客运出租|网路预约车|計程車資|计程车|計程車|taxifare|ridehailing',
+    '加油': r'汽油|柴油|加油(?:费|服务|費)|燃油费|车用天然气|gasoline|dieselfuel',
+    '充电': r'充电(?:服务|费|电费|桩服务)|充換電|换电服务|evcharging',
+    '火车票': r'铁路(?:电子客票|旅客运输|客运)|火车票|高铁票|动车票|鐵路電子客票|trainticket',
+    '机票': r'航空运输电子客票|航空旅客运输|航空客运|机票|機票|airfare|flightticket',
+    '停车': r'停车(?:场服务|服务|费|场费|场管理费)|泊车费|车位费|停車費|parkingfee',
+    '路桥费': r'通行费|过路费|过桥费|路桥费|高速费|通行費|tollfee',
+    '餐饮': r'餐饮服务|餐费|餐飲服務|餐費|工作餐|外卖餐饮|餐饮费|mealcharge',
+    '办公': r'办公(?:用品|耗材|文具|用纸)|打印纸|复印纸|文具用品|officesupplies',
+    '快递': r'快递(?:费|服务)|收派服务|寄件费|邮寄费|快遞費|courierservice',
+    '通讯': r'电信服务|通信服务|通讯费|通信费|话费|宽带费|電話費|telecomservice',
+    '市内交通': r'地铁票|地铁客运|城市轨道交通|公交车票|公共汽电车|公共交通服务|公交费',
+}
+_CATEGORY_PATTERNS = tuple((name, re.compile(pattern)) for name, pattern in _CATEGORY_RULES.items())
+CATEGORY_OPTIONS = ('未分类', *_CATEGORY_RULES, '多类别', '其他')
+_CATEGORY_HINTS = {
+    '住宿': ('住宿', '酒店', '宾馆', '民宿', '旅馆', 'hotel'),
+    '打车': ('打车', '网约车', '滴滴', '曹操出行', '享道出行', 't3出行', '首汽约车', '出租车', 'taxi', 'uber'),
+    '加油': ('加油', '汽油', '柴油', '中国石油', '中国石化'), '充电': ('充电', '特来电'),
+    '火车票': ('高铁', '铁路', '火车', '12306'), '机票': ('航班', '航空公司'),
+    '停车': ('停车', '泊车'), '路桥费': ('高速通行', '路桥', '过路'),
+    '餐饮': ('餐饮', '餐厅', '饭店', '外卖'), '快递': ('快递', '顺丰速运'),
+    '办公': ('办公', '文具'), '通讯': ('宽带', '通讯'), '市内交通': ('地铁', '公交'),
+}
+
+
+def detect_category(text: str, filename: str = '') -> str:
+    """从项目、票种和文件名推断报销用途；不因某个商户名覆盖实际项目。"""
+    normalized = normalize_text(text or '').lower()
+    compact = re.sub(r'\s+', '', normalized)
+    # 普通发票中购买方、销售方和备注可能碰巧提及其他消费类别。
+    body = re.split(r'项目名称|货物或应税劳务、服务名称|明细[:：]', compact, maxsplit=1)[-1]
+    if body == compact:
+        # 无明细表头的票据按行剔除购销方，避免把公司名称当作费用。
+        rows = [line for line in normalized.splitlines()
+                if not re.match(r'\s*(?:购买方|购方|销售方|销方|买方|卖方|纳税人识别号|地址电话)', line)]
+        body = re.sub(r'\s+', '', ''.join(rows))
+    body = re.split(r'价税合计|备注[:：]|开票人[:：]', body, maxsplit=1)[0]
+    matches = [name for name, pattern in _CATEGORY_PATTERNS if pattern.search(body)]
+    if not matches and body.strip('*:：') in _CATEGORY_RULES:
+        return body.strip('*:：')
+    if matches:
+        return matches[0] if len(matches) == 1 else '多类别'
+    # 带票种的标题有时在表头之前；避免把一般“客运服务”一律当作网约车。
+    if '铁路电子客票' in compact:
+        return '火车票'
+    if '航空运输电子客票' in compact:
+        return '机票'
+    if any(k in compact for k in ('旅客运输', '客运服务', '客运费', '行程单', '乘车费', '运输服务')):
+        if any(k in compact for k in _CATEGORY_HINTS['打车']):
+            return '打车'
+    name = os.path.splitext(os.path.basename(filename.replace('\\', '/')))[0].lower()
+    if name:
+        hints = {key for key, words in _CATEGORY_HINTS.items() if any(w in name for w in words)}
+        hints.update(key for key, pattern in _CATEGORY_PATTERNS if pattern.search(name))
+        if len(hints) == 1:
+            return hints.pop()
+    return '未分类'
+
+
 @dataclass
 class Invoice:
     """一张发票（对应 PDF 中的一页）。"""
@@ -321,11 +421,37 @@ class Invoice:
     duplicate_of_text: str = ""
     duplicate_reason: str = ""
     uid: int = field(default_factory=lambda: next(_uid_counter))
+    # 来源格式：pdf / image / ofd / xml；非 PDF 源在合并时使用 render_path
+    # 指向的缓存 PDF 页面（原始文件始终只读、不被修改）。
+    source_format: str = "pdf"
+    render_path: str = ""
+    # ZIP 内成员等场景的显示名（例如 "报销.zip / 发票.jpg"）。
+    display_name: str = ""
+    category: str = "未分类"
+
+    def set_archive_name(self, display_name: str) -> None:
+        self.display_name = display_name
+        if self.category == '未分类':
+            self.category = detect_category('', display_name)
 
     # ---- 展示辅助 -----------------------------------------------------
     @property
     def file_name(self) -> str:
+        if self.display_name:
+            return self.display_name
         return os.path.basename(self.path)
+
+    @property
+    def source_label(self) -> str:
+        """状态栏/详情里显示的来源路径。"""
+        if self.display_name:
+            return self.display_name
+        return self.path
+
+    @property
+    def format_label(self) -> str:
+        """当前来源格式的中文短标签（界面层可再经 i18n.t 翻译）。"""
+        return FORMAT_LABELS.get(self.source_format, self.source_format.upper())
 
     @property
     def page_label(self) -> str:
@@ -441,11 +567,549 @@ def load_pdf(path: str, password: Optional[str] = None) -> List[Invoice]:
                     is_image_only=is_image_only,
                     warning=warning,
                     pdf_password=password or "",
+                    category=detect_category(text, path),
                 )
             )
         return invoices
     finally:
         doc.close()
+
+
+# ---------------------------------------------------------------------------
+# 多格式导入：格式识别、图片 / OFD / XML 转换与 ZIP 批量展开
+# ---------------------------------------------------------------------------
+
+def file_kind(path: str) -> str:
+    """按扩展名判断导入格式：pdf / image / ofd / xml / zip，未知返回 ""。"""
+    ext = os.path.splitext(str(path or ""))[1].lower()
+    if ext in PDF_EXTENSIONS:
+        return "pdf"
+    if ext in IMAGE_EXTENSIONS:
+        return "image"
+    if ext in OFD_EXTENSIONS:
+        return "ofd"
+    if ext in XML_EXTENSIONS:
+        return "xml"
+    if ext in ARCHIVE_EXTENSIONS:
+        return "zip"
+    return ""
+
+
+def is_invoice_file(path: str) -> bool:
+    """是否为可直接读取的发票文件（PDF / 图片 / OFD / XML）。"""
+    return file_kind(path) in ("pdf", "image", "ofd", "xml")
+
+
+def is_import_file(path: str) -> bool:
+    """是否可交给导入流程（发票文件或 ZIP 压缩包）。"""
+    return file_kind(path) != ""
+
+
+_TEMP_CLEANED = {"converted": False, "archives": False}
+_TEMP_MAX_AGE_SECONDS = 7 * 24 * 3600
+
+
+def _prune_temp_dir(directory: str, prefixes: Tuple[str, ...]) -> None:
+    """清理本程序临时目录里超过 7 天的旧缓存，避免长期占用磁盘。"""
+    cutoff = time.time() - _TEMP_MAX_AGE_SECONDS
+    try:
+        names = os.listdir(directory)
+    except OSError:
+        return
+    for name in names:
+        if not name.startswith(prefixes):
+            continue
+        path = os.path.join(directory, name)
+        try:
+            if os.path.getmtime(path) < cutoff:
+                if os.path.isdir(path):
+                    shutil.rmtree(path, ignore_errors=True)
+                else:
+                    os.remove(path)
+        except OSError:
+            pass
+
+
+def _converted_dir() -> str:
+    directory = os.path.join(
+        tempfile.gettempdir(), "InvoicePrintAssistant", "converted"
+    )
+    os.makedirs(directory, exist_ok=True)
+    if not _TEMP_CLEANED["converted"]:
+        _TEMP_CLEANED["converted"] = True
+        _prune_temp_dir(directory, ("",))
+    return directory
+
+
+def _cache_key(source_path: str, kind: str) -> str:
+    """按源文件路径、大小、修改时间和转换版本生成稳定缓存名。"""
+    stat = os.stat(source_path)
+    mtime_ns = getattr(stat, "st_mtime_ns", int(stat.st_mtime * 1000000000))
+    payload = "%s|%d|%d|%s|%s|%.1f" % (
+        os.path.abspath(source_path), stat.st_size, mtime_ns, kind,
+        _CONVERT_VERSION, IMAGE_DPI,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:40]
+
+
+def _store_cached_pdf(source_path: str, kind: str, data: bytes) -> str:
+    """把转换后的 PDF 字节写入临时缓存，返回缓存路径。"""
+    if not isinstance(data, (bytes, bytearray)) or not bytes(data).startswith(b"%PDF"):
+        raise InvoiceError("转换结果不是有效的 PDF：%s" % os.path.basename(source_path))
+    target = os.path.join(_converted_dir(), _cache_key(source_path, kind) + ".pdf")
+    if os.path.isfile(target) and os.path.getsize(target) > 100:
+        return target
+    fd, tmp_path = tempfile.mkstemp(
+        prefix="tmp_", suffix=".pdf", dir=os.path.dirname(target)
+    )
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.replace(tmp_path, target)
+    finally:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+    return target
+
+
+def _normalize_image_frame(image: "Image.Image") -> "Image.Image":
+    """把一帧图片转为白底 RGB，并按 EXIF 方向摆正、限制最大边长。"""
+    try:
+        frame = ImageOps.exif_transpose(image)
+    except Exception:
+        frame = image.copy()
+    if frame is image:
+        frame = frame.copy()
+    has_alpha = frame.mode in ("RGBA", "LA") or (
+        frame.mode == "P" and "transparency" in frame.info
+    )
+    if has_alpha:
+        rgba = frame.convert("RGBA")
+        background = Image.new("RGB", rgba.size, (255, 255, 255))
+        background.paste(rgba, mask=rgba.split()[-1])
+        frame = background
+    elif frame.mode != "RGB":
+        frame = frame.convert("RGB")
+    width, height = frame.size
+    longest = max(width, height)
+    if longest > IMAGE_MAX_SIDE:
+        scale = float(IMAGE_MAX_SIDE) / float(longest)
+        frame = frame.resize(
+            (max(1, int(round(width * scale))), max(1, int(round(height * scale)))),
+            Image.LANCZOS,
+        )
+    return frame
+
+
+def _image_to_pdf_bytes(path: str) -> bytes:
+    """把图片转为 PDF 字节：每帧一页（多页 TIFF 会拆成多张发票）。"""
+    try:
+        with Image.open(path) as image:
+            frame_count = int(getattr(image, "n_frames", 1) or 1)
+            # 仅多页 TIFF 视为多张发票；GIF/WebP 动画只取第一帧。
+            if image.format == "TIFF" and frame_count > 1:
+                frames = []
+                for index in range(frame_count):
+                    image.seek(index)
+                    frames.append(_normalize_image_frame(image))
+            else:
+                frames = [_normalize_image_frame(image)]
+    except InvoiceError:
+        raise
+    except Exception as exc:
+        raise InvoiceError("无法打开图片：%s（%s）" % (os.path.basename(path), exc))
+
+    document = fitz.open()
+    try:
+        for frame in frames:
+            width, height = frame.size
+            if width <= 0 or height <= 0:
+                continue
+            page_width = max(1.0, width * 72.0 / IMAGE_DPI)
+            page_height = max(1.0, height * 72.0 / IMAGE_DPI)
+            page = document.new_page(width=page_width, height=page_height)
+            buffer = io.BytesIO()
+            frame.save(
+                buffer, "JPEG", quality=IMAGE_JPEG_QUALITY, optimize=True
+            )
+            page.insert_image(page.rect, stream=buffer.getvalue())
+        if document.page_count <= 0:
+            raise InvoiceError("图片中没有可用内容：%s" % os.path.basename(path))
+        return document.tobytes(garbage=3, deflate=True)
+    finally:
+        document.close()
+
+
+def _build_ofd_pdf_bytes(path: str) -> bytes:
+    try:
+        import invoice_ofd
+    except Exception as exc:
+        raise InvoiceError("OFD 解析模块不可用：%s" % exc)
+    try:
+        return invoice_ofd.ofd_to_pdf_bytes(path)
+    except invoice_ofd.OfdError as exc:
+        raise InvoiceError(str(exc))
+    except InvoiceError:
+        raise
+    except Exception as exc:
+        raise InvoiceError("无法读取 OFD 发票：%s（%s）" % (os.path.basename(path), exc))
+
+
+def _build_xml_pdf_bytes(path: str) -> bytes:
+    try:
+        import invoice_xml
+    except Exception as exc:
+        raise InvoiceError("XML 解析模块不可用：%s" % exc)
+    try:
+        info = invoice_xml.load_xml_data(path)
+        return invoice_xml.xml_to_pdf_bytes(info)
+    except invoice_xml.XmlInvoiceError as exc:
+        raise InvoiceError(str(exc))
+    except InvoiceError:
+        raise
+    except Exception as exc:
+        raise InvoiceError("无法读取 XML 发票：%s（%s）" % (os.path.basename(path), exc))
+
+
+def _ensure_converted_pdf(source_path: str, kind: str) -> str:
+    """返回源文件对应的缓存 PDF 路径；不存在时即时转换。"""
+    if not os.path.isfile(source_path):
+        raise InvoiceError("文件不存在：%s" % source_path)
+    target = os.path.join(_converted_dir(), _cache_key(source_path, kind) + ".pdf")
+    if os.path.isfile(target) and os.path.getsize(target) > 100:
+        return target
+    if kind == "image":
+        data = _image_to_pdf_bytes(source_path)
+    elif kind == "ofd":
+        data = _build_ofd_pdf_bytes(source_path)
+    elif kind == "xml":
+        data = _build_xml_pdf_bytes(source_path)
+    else:
+        raise InvoiceError("不支持转换的文件类型：%s" % os.path.basename(source_path))
+    return _store_cached_pdf(source_path, kind, data)
+
+
+def _make_text_invoice(source_path: str, kind: str, cache_path: str,
+                      page_index: int, page_count: int, text: str,
+                      page: "fitz.Page", extra_warning: str = "") -> Invoice:
+    """根据文本渲染页（OFD / XML）构造 Invoice。"""
+    invoice_no, invoice_date, amount, warning = parse_invoice_text(text)
+    text_hash, image_hash, is_image_only = _page_fingerprints(page, text)
+    if is_image_only:
+        warning = (warning + "；" if warning else "") + "图片发票，金额需手动补录"
+    if extra_warning:
+        warning = (warning + "；" if warning else "") + extra_warning
+    return Invoice(
+        path=os.path.abspath(source_path),
+        page_index=page_index,
+        page_count=page_count,
+        invoice_no=invoice_no,
+        invoice_date=invoice_date,
+        amount=amount,
+        text_hash=text_hash,
+        image_hash=image_hash,
+        is_image_only=is_image_only,
+        warning=warning,
+        render_path=cache_path,
+        source_format=kind,
+        category=detect_category(text, source_path),
+    )
+
+
+def load_image(path: str) -> List[Invoice]:
+    """读取一张图片发票（多页 TIFF 每帧一张），无文字层，需手动补录金额。"""
+    if not os.path.isfile(path):
+        raise InvoiceError("文件不存在：%s" % path)
+    absolute = os.path.abspath(path)
+    cache_path = _ensure_converted_pdf(absolute, "image")
+    items = load_pdf(cache_path)
+    for item in items:
+        item.path = absolute
+        item.category = detect_category('', absolute)
+        item.render_path = cache_path
+        item.source_format = "image"
+        item.pdf_password = ""
+        # load_pdf 已把无文字层页面标为图片发票并写入补录提示。
+        if not item.is_image_only:
+            item.is_image_only = True
+            item.warning = "图片发票，金额需手动补录"
+    return items
+
+
+def load_ofd(path: str) -> List[Invoice]:
+    """读取 OFD 电子发票：逐页渲染为缓存 PDF 并从 OFD XML 提取文字识别。"""
+    if not os.path.isfile(path):
+        raise InvoiceError("文件不存在：%s" % path)
+    absolute = os.path.abspath(path)
+    cache_path = _ensure_converted_pdf(absolute, "ofd")
+    page_texts: List[str] = []
+    try:
+        import invoice_ofd
+        page_texts = list(invoice_ofd.ofd_text_pages(absolute) or [])
+    except Exception:
+        page_texts = []
+
+    doc = fitz.open(cache_path)
+    try:
+        if doc.page_count <= 0:
+            raise InvoiceError("OFD 中没有页面：%s" % os.path.basename(path))
+        if len(page_texts) != doc.page_count:
+            page_texts = [
+                doc.load_page(index).get_text("text", sort=True) or ""
+                for index in range(doc.page_count)
+            ]
+        invoices: List[Invoice] = []
+        for page_index in range(doc.page_count):
+            page = doc.load_page(page_index)
+            text = page_texts[page_index] if page_index < len(page_texts) else ""
+            if not text.strip():
+                text = page.get_text("text", sort=True) or ""
+            extra_warning = "OFD 已转换为打印页，请核对版式。"
+            normalized_page = normalize_text(text)
+            is_continuation = (
+                page_index > 0 and "价税合计" not in normalized_page
+            )
+            if is_continuation:
+                extra_warning += (
+                    "该页为续页或清单页，未单独识别价税合计，"
+                    "金额不计入合计；如为独立发票请手动补录金额。"
+                )
+            item = _make_text_invoice(
+                absolute, "ofd", cache_path, page_index, doc.page_count,
+                text, page, extra_warning,
+            )
+            if is_continuation:
+                # 续页上的“小计”“总计”属于清单分段合计，不能作为另一张
+                # 发票的价税合计参与金额汇总，否则会重复统计同一张发票。
+                item.amount = None
+            invoices.append(item)
+        return invoices
+    finally:
+        doc.close()
+
+
+def load_xml(path: str) -> List[Invoice]:
+    """读取 XML 电子发票：解析结构化字段并生成一页可打印 PDF。"""
+    if not os.path.isfile(path):
+        raise InvoiceError("文件不存在：%s" % path)
+    absolute = os.path.abspath(path)
+    try:
+        import invoice_xml
+    except Exception as exc:
+        raise InvoiceError("XML 解析模块不可用：%s" % exc)
+    try:
+        info = invoice_xml.load_xml_data(absolute)
+        pdf_bytes = invoice_xml.xml_to_pdf_bytes(info)
+    except invoice_xml.XmlInvoiceError as exc:
+        raise InvoiceError(str(exc))
+    except InvoiceError:
+        raise
+    except Exception as exc:
+        raise InvoiceError("无法读取 XML 发票：%s（%s）" % (os.path.basename(absolute), exc))
+    cache_path = _store_cached_pdf(absolute, "xml", pdf_bytes)
+
+    doc = fitz.open(cache_path)
+    try:
+        if doc.page_count <= 0:
+            raise InvoiceError("XML 发票未能生成打印页：%s" % os.path.basename(path))
+        page = doc.load_page(0)
+        # XML 发票固定为“一份文件一张发票”，即使渲染异常分页也只看第 1 页，
+        # 避免把同一张发票的续页误当成另一张发票参与配对。
+        text = str(info.get("raw_text") or "").strip()
+        if not text:
+            text = page.get_text("text", sort=True) or ""
+        base_warning = str(
+            info.get("warning") or "XML 发票已按结构化数据生成打印页，请核对。"
+        )
+        invoice = _make_text_invoice(
+            absolute, "xml", cache_path, 0, 1, text, page,
+            base_warning,
+        )
+        # 结构化字段优先于正则结果，避免不同 XML 版式造成识别偏差。
+        raw_no = str(info.get("invoice_no") or "").strip()
+        raw_date = str(info.get("invoice_date") or "").strip()
+        raw_amount = info.get("amount")
+        if raw_no:
+            invoice.invoice_no = raw_no
+        if raw_date:
+            invoice.invoice_date = raw_date
+        if raw_amount not in (None, ""):
+            try:
+                invoice.amount = parse_money_value(raw_amount)
+            except (ValueError, InvalidOperation):
+                pass
+        # 保留缺金额/明细截断等结构化提示；XML 固定为一份文件一张发票。
+        invoice.warning = base_warning
+        return [invoice]
+    finally:
+        doc.close()
+
+
+def reparse_invoice(invoice: Invoice) -> Invoice:
+    """按原文件格式重新读取指定页，返回新的 Invoice（不改动原对象）。"""
+    items = load_invoice(invoice.path, invoice.pdf_password or None)
+    for item in items:
+        if item.page_index == invoice.page_index:
+            if invoice.display_name:
+                item.set_archive_name(invoice.display_name)
+            return item
+    raise InvoiceError("找不到对应页面")
+
+
+# ---- ZIP 压缩包批量导入 ---------------------------------------------------
+
+def _archive_root() -> str:
+    directory = os.path.join(
+        tempfile.gettempdir(), "InvoicePrintAssistant", "archives"
+    )
+    os.makedirs(directory, exist_ok=True)
+    if not _TEMP_CLEANED["archives"]:
+        _TEMP_CLEANED["archives"] = True
+        _prune_temp_dir(directory, ("zip_",))
+    return directory
+
+
+def _extract_zip_member(archive: "zipfile.ZipFile", info: "zipfile.ZipInfo",
+                        dest_path: str, remaining: int, archive_name: str) -> None:
+    written = 0
+    try:
+        with archive.open(info) as source, open(dest_path, "wb") as target:
+            while True:
+                chunk = source.read(256 * 1024)
+                if not chunk:
+                    break
+                written += len(chunk)
+                if written > remaining:
+                    raise InvoiceError("压缩包内容过大，已跳过：%s" % archive_name)
+                target.write(chunk)
+    except InvoiceError:
+        try:
+            os.remove(dest_path)
+        except OSError:
+            pass
+        raise
+    except (RuntimeError, zipfile.BadZipFile) as exc:
+        try:
+            os.remove(dest_path)
+        except OSError:
+            pass
+        raise InvoiceError("无法读取压缩包：%s（%s）" % (archive_name, exc))
+
+
+def expand_archive(path: str, _depth: int = 0,
+                   _prefix: str = "") -> List[Tuple[str, str]]:
+    """
+    把 ZIP 压缩包中支持的发票文件安全解压到临时目录。
+
+    返回 [(解压后的临时文件路径, 显示名), ...]；显示名形如
+    "报销.zip / 子目录/发票.jpg"。只读取压缩包，不修改原文件；临时文件
+    在程序退出时清理。嵌套 ZIP 最多展开 MAX_ARCHIVE_DEPTH 层。
+    """
+    if not os.path.isfile(path):
+        raise InvoiceError("文件不存在：%s" % path)
+    absolute = os.path.abspath(path)
+    archive_name = os.path.basename(absolute)
+    label_prefix = _prefix or archive_name
+    if _depth > MAX_ARCHIVE_DEPTH:
+        raise InvoiceError("压缩包嵌套过深，已跳过：%s" % label_prefix)
+    try:
+        archive = zipfile.ZipFile(absolute)
+    except (zipfile.BadZipFile, OSError) as exc:
+        raise InvoiceError("无法读取压缩包：%s（%s）" % (archive_name, exc))
+
+    target_dir = tempfile.mkdtemp(prefix="zip_", dir=_archive_root())
+    atexit.register(shutil.rmtree, target_dir, True)
+    results: List[Tuple[str, str]] = []
+    with archive:
+        infos = archive.infolist()
+        if len(infos) > MAX_ARCHIVE_ENTRIES:
+            raise InvoiceError("压缩包内文件过多，已跳过：%s" % archive_name)
+        total_size = sum(max(0, int(info.file_size)) for info in infos)
+        if total_size > MAX_ARCHIVE_TOTAL_BYTES:
+            raise InvoiceError("压缩包内容过大，已跳过：%s" % archive_name)
+        infos.sort(key=lambda item: item.filename.lower())
+        counter = 0
+        for info in infos:
+            if info.is_dir():
+                continue
+            if info.flag_bits & 0x1:
+                raise InvoiceError("压缩包已加密，无法读取：%s" % archive_name)
+            raw_name = info.filename.replace("\\", "/")
+            parts = [
+                part for part in raw_name.split("/")
+                if part not in ("", ".", "..")
+            ]
+            if not parts or parts[0] == "__MACOSX":
+                continue
+            if any(part.startswith(".") for part in parts):
+                continue
+            relative = "/".join(parts)
+            ext = os.path.splitext(relative)[1].lower()
+            if ext not in IMPORT_EXTENSIONS:
+                continue
+            counter += 1
+            member_path = os.path.join(target_dir, "member_%03d%s" % (counter, ext))
+            remaining = max(1, MAX_ARCHIVE_TOTAL_BYTES - total_size + int(info.file_size))
+            _extract_zip_member(archive, info, member_path, remaining, archive_name)
+            if ext in ARCHIVE_EXTENSIONS:
+                if _depth >= MAX_ARCHIVE_DEPTH:
+                    continue
+                results.extend(
+                    expand_archive(
+                        member_path, _depth + 1,
+                        label_prefix + " / " + relative,
+                    )
+                )
+            else:
+                results.append((member_path, label_prefix + " / " + relative))
+    if not results:
+        raise InvoiceError("压缩包为空或不包含支持的发票文件：%s" % label_prefix)
+    return results
+
+
+def load_invoice(path: str, password: Optional[str] = None) -> List[Invoice]:
+    """
+    统一导入入口：按扩展名分发到 PDF / 图片 / OFD / XML / ZIP。
+
+    ZIP 会展开后逐个读取；个别成员损坏时跳过，全部失败才报错。
+    """
+    if not os.path.isfile(path):
+        raise InvoiceError("文件不存在：%s" % path)
+    kind = file_kind(path)
+    if kind == "pdf":
+        return load_pdf(path, password)
+    if kind == "image":
+        return load_image(path)
+    if kind == "ofd":
+        return load_ofd(path)
+    if kind == "xml":
+        return load_xml(path)
+    if kind == "zip":
+        members = expand_archive(path)
+        invoices: List[Invoice] = []
+        errors: List[str] = []
+        for member_path, display_name in members:
+            try:
+                items = load_invoice(member_path)
+            except Exception as exc:
+                errors.append("%s：%s" % (display_name, exc))
+                continue
+            for item in items:
+                item.set_archive_name(display_name)
+            invoices.extend(items)
+        if not invoices:
+            detail = ("；" + errors[0]) if errors else ""
+            raise InvoiceError(
+                "压缩包中没有可读取的发票：%s%s" % (os.path.basename(path), detail)
+            )
+        return invoices
+    raise InvoiceError(
+        "不支持的文件类型：%s（支持 PDF、图片、OFD、XML、ZIP）"
+        % os.path.basename(path)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -732,6 +1396,27 @@ def _open_source(path: str, password: str) -> "fitz.Document":
     return doc
 
 
+def _source_pdf_path(invoice: Invoice) -> str:
+    """返回用于合并/预览的 PDF 路径。
+
+    PDF 发票直接读取原文件；图片 / OFD / XML 发票读取转换缓存（必要时按
+    原文件重建缓存）。原始发票文件始终只读，不会被修改。
+    """
+    kind = invoice.source_format or "pdf"
+    if kind == "pdf":
+        return invoice.path
+    candidates = [invoice.render_path]
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            return candidate
+    if not os.path.isfile(invoice.path):
+        raise InvoiceError("发票源文件不存在，请重新添加：%s" % invoice.file_name)
+    if kind in ("image", "ofd", "xml"):
+        invoice.render_path = _ensure_converted_pdf(invoice.path, kind)
+        return invoice.render_path
+    return invoice.path
+
+
 _CN_FONT_CANDIDATES = (
     r"C:\Windows\Fonts\msyh.ttc",
     r"C:\Windows\Fonts\msyhbd.ttc",
@@ -802,7 +1487,8 @@ _CJK_FONT_PATH = None
 
 
 def compose_pdf(invoices: Sequence[Invoice],
-                options: Optional[LayoutOptions] = None) -> CompositePDF:
+                options: Optional[LayoutOptions] = None, *,
+                page_indices: Optional[Sequence[int]] = None) -> CompositePDF:
     """
     合成打印版 PDF。按版式设置排列：上下/左右两张，或每页一张；
     支持 A4 纵向/横向。
@@ -811,6 +1497,12 @@ def compose_pdf(invoices: Sequence[Invoice],
     """
     opts = (options or LayoutOptions()).validated()
     plans = plan_pages(invoices, opts.per_page)
+    # 打印子集只打开选中页的源文件，页脚仍按整份文档编号、合计。
+    total_pages = len(plans)
+    if page_indices is not None:
+        if any(not 0 <= page < total_pages for page in page_indices):
+            raise ValueError("打印页码超出范围")
+        plans = [plans[page] for page in page_indices]
     document = fitz.open()
     if not plans:
         return CompositePDF(document, [])
@@ -842,10 +1534,12 @@ def compose_pdf(invoices: Sequence[Invoice],
             for slot, invoice in enumerate(plan.slots):
                 if invoice is None:
                     continue
-                source = sources.get(invoice.path)
+                source_path = _source_pdf_path(invoice)
+                source = sources.get(source_path)
                 if source is None:
-                    source = _open_source(invoice.path, invoice.pdf_password)
-                    sources[invoice.path] = source
+                    password = invoice.pdf_password if invoice.source_format == "pdf" else ""
+                    source = _open_source(source_path, password)
+                    sources[source_path] = source
                 source_page = source.load_page(invoice.page_index)
                 if opts.per_page == 1:
                     cell = fitz.Rect(
@@ -902,7 +1596,7 @@ def compose_pdf(invoices: Sequence[Invoice],
                 )
                 text = _footer_text(
                     plan,
-                    len(plans),
+                    total_pages,
                     totals.amount,
                     totals.missing_amount_count,
                     totals.count,

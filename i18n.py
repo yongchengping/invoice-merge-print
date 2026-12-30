@@ -40,7 +40,7 @@ SUPPORTED_CODES = (LANGUAGE_AUTO,) + SUPPORTED_LANGUAGES
 
 EN = {
     "不能覆盖原始发票，请另选文件名。": "Choose another file name to keep the source invoice intact.",
-    "添加发票": "Add PDFs",
+    "添加发票": "Add invoices",
     "间距": "Gap",
     "金额页脚": "Page totals",
     "双击编辑 · Ctrl / Shift 多选": "Double-click to edit · Ctrl / Shift to select",
@@ -53,7 +53,7 @@ EN = {
     "等待添加发票": "Waiting for invoices",
     "导入后自动汇总金额并检查重复": "Totals and duplicates appear after import",
     "Ctrl + O 添加发票    ·    Ctrl + E 导出    ·    Ctrl + P 打印":
-        "Ctrl + O Add PDFs    ·    Ctrl + E Export    ·    Ctrl + P Print",
+        "Ctrl + O Add invoices    ·    Ctrl + E Export    ·    Ctrl + P Print",
     # 应用与页眉
     "发票合并打印助手": "Invoice Merge & Print",
     "发票合并打印助手_error.log": "invoice_print_error.log",
@@ -103,7 +103,7 @@ EN = {
         "Automatic restart failed. Close and reopen the app manually.\n%s",
     "离线运行 · 原始文件不会被修改": "Offline · original files are never modified",
     # 工具栏
-    "＋ 添加发票": "+ Add PDFs",
+    "＋ 添加发票": "+ Add invoices",
     "添加文件夹": "Add folder",
     "移除选中": "Remove selected",
     "批量移除": "Remove selected",
@@ -111,7 +111,7 @@ EN = {
     "删除": "Delete",
     "可按住 Ctrl / Shift 多选后批量移除；行末「删除」移除单张":
         "Ctrl/Shift-click for batch removal; use Delete at the row end for one.",
-    "已移除 %s（可重新添加恢复）": "Removed %s (add the PDF again to restore).",
+    "已移除 %s（可重新添加恢复）": "Removed %s (add it again to restore).",
     "请先选择要移除的发票（可按住 Ctrl / Shift 多选）。":
         "Select invoices to remove (Ctrl/Shift for multiple).",
     "已移除 %d 张发票。": "Removed %d invoice(s).",
@@ -253,7 +253,7 @@ EN = {
     "%d 张 · 拦截 %d": "%d · blocked %d",
     # 状态提示
     "就绪：点击「＋ 添加发票」开始，支持一次选择多个 PDF。":
-        "Ready: click \"+ Add PDFs\" to start; multiple PDFs are supported.",
+        "Ready: click \"+ Add invoices\" to start; PDF, images, OFD, XML and ZIP are supported.",
     "已取消本次添加。": "Adding cancelled.",
     "清单已清空。": "List cleared.",
     "已调整顺序，分页金额和预览已更新。":
@@ -288,7 +288,7 @@ EN = {
         "Date: YYYY-MM-DD; amount e.g. 1234.56. Leave blank if unknown.",
     "这是图片型发票，无法自动识别文字，请手动填写金额。":
         "This is an image-only invoice. Enter the amount manually.",
-    "重新识别": "Re-read PDF",
+    "重新识别": "Re-read",
     "取 消": "Cancel",
     "保 存": "Save",
     "重新识别失败": "Re-read failed",
@@ -395,6 +395,57 @@ EN = {
     "【重复发票】": "[Duplicates]",
     "【打印设置建议】": "[Print settings]",
     "【数据安全】": "[Data & privacy]",
+    # 多格式 / 图片发票导入（v1.1.0 新增）
+    "添加发票开始合并": "Add invoices to get started",
+    "支持 PDF、图片、OFD、XML、ZIP，可多选或导入整个文件夹":
+        "PDF, images, OFD, XML and ZIP; multi-select or add a folder",
+    "选择发票文件": "Choose invoice files",
+    "选择发票文件（可多选）": "Select invoice files (multiple allowed)",
+    "发票文件": "Invoice files",
+    "图片发票文件": "Image invoices",
+    "OFD 电子发票": "OFD e-invoices",
+    "XML 发票": "XML invoices",
+    "ZIP 压缩包": "ZIP archives",
+    "选择包含发票文件的文件夹": "Select a folder containing invoices",
+    "没有找到发票文件": "No invoice files found",
+    "该文件夹中没有支持的发票文件（PDF、图片、OFD、XML、ZIP）。":
+        "This folder contains no supported invoice files (PDF, images, OFD, XML, ZIP).",
+    "请先添加发票。": "Please add invoices first.",
+    " ｜ 格式：%s": " | Format: %s",
+    "图片": "Image",
+    "OFD 已转换为打印页，请核对版式。":
+        "Converted from OFD; check the layout before printing.",
+    "XML 发票已按结构化数据生成打印页，请核对。":
+        "XML invoice: a print page was generated from its structured data. Please verify.",
+    "所有发票文件（PDF、图片、OFD、XML、ZIP）均在本机处理，不联网、不上传；原始发票不会被修改。":
+        "All invoice files (PDF, images, OFD, XML, ZIP) are processed locally; nothing is uploaded and originals are never modified.",
+    "确定从清单中移除选中的 %d 张发票吗？\n（只影响当前清单，不会删除原始文件）":
+        "Remove the selected %d invoice(s) from the list? Original files will not be deleted.",
+    "确定清空当前清单吗？\n（只影响当前清单，不会删除原始文件）":
+        "Clear the current list? Original files will not be deleted.",
+    "无法打开图片：%s（%s）": "Cannot open image: %s (%s)",
+    "图片中没有可用内容：%s": "The image has no usable content: %s",
+    "OFD 解析模块不可用：%s": "OFD parser unavailable: %s",
+    "无法读取 OFD 发票：%s（%s）": "Cannot read OFD invoice: %s (%s)",
+    "OFD 中没有页面：%s": "The OFD file has no pages: %s",
+    "XML 解析模块不可用：%s": "XML parser unavailable: %s",
+    "无法读取 XML 发票：%s（%s）": "Cannot read XML invoice: %s (%s)",
+    "XML 发票未能生成打印页：%s": "Could not render the XML invoice: %s",
+    "压缩包为空或不包含支持的发票文件：%s":
+        "Archive is empty or has no supported invoice files: %s",
+    "压缩包内容过大，已跳过：%s": "Archive is too large and was skipped: %s",
+    "压缩包已加密，无法读取：%s": "Archive is encrypted and cannot be read: %s",
+    "无法读取压缩包：%s（%s）": "Cannot read archive: %s (%s)",
+    "压缩包内文件过多，已跳过：%s":
+        "Archive contains too many files and was skipped: %s",
+    "不支持的文件类型：%s（支持 PDF、图片、OFD、XML、ZIP）":
+        "Unsupported file type: %s (supports PDF, images, OFD, XML, ZIP)",
+    "发票源文件不存在，请重新添加：%s":
+        "Source invoice file is missing; add it again: %s",
+    "转换结果不是有效的 PDF：%s": "Conversion did not produce a valid PDF: %s",
+    "压缩包嵌套过深，已跳过：%s": "Archive nesting is too deep and was skipped: %s",
+    "压缩包中没有可读取的发票：%s%s": "No readable invoices in the archive: %s%s",
+    "该 XML 不是可识别的发票文件": "This XML file is not a recognizable invoice",
 }
 
 DYNAMIC_PATTERNS = [
@@ -458,7 +509,7 @@ DYNAMIC_PATTERNS = [
 ]
 
 HELP_EN = """[Getting started]
-1. Click "+ Add PDFs" to select one or more PDFs, or "Add folder" to import a folder.
+1. Click "+ Add invoices" to select one or more invoice files: PDF, images (JPG/JPEG/PNG/BMP/TIFF/WebP/GIF), OFD or XML. A ZIP archive can be imported in one go; "Add folder" reads every supported file in a folder.
 2. Invoices are paired in list order: #1 and #2 go on the top and bottom halves of the first page, #3 and #4 on the second page, and so on.
    Use "Sort" to order by file name, invoice date, amount, or invoice number; use "Up" / "Down" for custom order.
    Use "Orientation" and "Layout" in the toolbar to switch portrait/landscape and two-up/one-up.
@@ -468,12 +519,19 @@ HELP_EN = """[Getting started]
 5. In the preview, use +/- or Ctrl+wheel to zoom (100% fits the window, up to 400%). Drag or scroll to inspect details; click "Fit" to reset.
 6. Click "Export PDF" to save the merged PDF, or "Print" to open print settings.
 
+[Supported formats]
+· PDF and OFD: each page is treated as one invoice; invoice number, date and total are read from the page text. OFD pages are rendered to PDF for preview/printing, so check the layout.
+· Images: JPG/JPEG/PNG/BMP/TIFF/WebP/GIF. Multi-page TIFF is split by frame. Images have no text layer and are marked "Image invoice"; double-click to enter the invoice number, date and amount manually.
+· XML: structured e-invoice data is read and rendered into a clean printable page (one XML file = one invoice). Check the generated page before printing.
+· ZIP: extracted safely; every supported invoice inside is imported. Names are shown as "archive.zip / member".
+· Original invoice files are never modified. Converted pages and extracted members are kept only in the system temp folder.
+
 [Amount recognition]
 · The app reads the total amount from "价税合计（小写）" and supports both old VAT e-invoices and fully digital invoices.
 · Image-only/scanned invoices have no text layer; they are marked "Image invoice". Double-click to enter the amount manually.
 · Invoices with an unknown amount are excluded from totals; the page total and footer indicate how many are missing.
 
-[ Duplicates ]
+[Duplicates]
 · By default a dialog asks whether to skip duplicates; skipped invoices are recorded in "Duplicates", never totaled, and never printed.
 · Kept duplicates are highlighted in red and included in totals.
 · Use the "Duplicates" dropdown to skip automatically or allow duplicates.
@@ -484,11 +542,12 @@ HELP_EN = """[Getting started]
 · Enable "Cut line" to draw a light dashed line between the two invoices.
 
 [Data & privacy]
-· All PDFs are processed locally; nothing is uploaded. Original invoice files are never modified.
+· All invoice files are processed locally; nothing is uploaded. Original invoice files are never modified.
 """
 
 HELP_ZH = """【使用步骤】
-1. 点击「＋ 添加发票」，可一次选择多个 PDF；也可以添加整个文件夹。
+1. 点击「＋ 添加发票」，可一次选择多个发票文件：PDF、图片（JPG/JPEG/PNG/BMP/TIFF/WebP/GIF）、OFD 或 XML；
+   也可以选择 ZIP 压缩包整包导入，或点「添加文件夹」导入文件夹内所有支持的发票文件。
 2. 发票按清单顺序配对：第 1、2 张放在第 1 页的上下两半，第 3、4 张放第 2 页，以此类推。
    可用「排序」按文件名、开票日期、金额、发票号码重排；「上移 / 下移」用于自定义顺序。
    工具栏还可设置「方向」（纵向/横向）和「版式」（上下两张/左右两张/每页一张），总额和每页金额会自动更新。
@@ -498,9 +557,18 @@ HELP_ZH = """【使用步骤】
    放大后拖动画面或使用滚动条查看细节，点「适应」恢复完整页面。
 6. 点击「导出 PDF」保存合并文件，或点击「打印」打开打印设置。
 
+【支持的发票格式】
+· PDF / OFD：每一页作为一张发票；自动从页面文字识别发票号码、开票日期和价税合计。
+  OFD 会先渲染为打印页再预览/合并，请核对版式。
+· 图片：JPG / JPEG / PNG / BMP / TIFF / WebP / GIF；多页 TIFF 按页拆成多张发票。
+  图片没有文字层，会标记“图片发票”，请双击手动录入发票号码、日期和金额。
+· XML：读取结构化电子发票数据，生成整洁的打印页（一个 XML 文件 = 一张发票），请核对后打印。
+· ZIP：安全解压后批量导入其中所有支持的发票，文件名显示为“压缩包.zip / 成员名”。
+· 原始发票文件只读不改；转换缓存和解压文件只保存在系统临时目录。
+
 【金额识别】
 · 自动识别“价税合计（小写）”金额，兼容旧版增值税电子发票和数电票。
-· 图片型发票（扫描件）无法识别文字，会标记“图片发票”，请双击手动录入金额。
+· 图片型发票（扫描件/截图）无法识别文字，会标记“图片发票”，请双击手动录入金额。
 · 金额未识别的发票不会计入合计；分页金额和页脚会注明“缺 N 张”。
 
 【重复发票】
@@ -514,7 +582,38 @@ HELP_ZH = """【使用步骤】
 · 勾选「裁剪虚线」后，两张发票之间有一条浅灰虚线，沿虚线裁开即可。
 
 【数据安全】
-· 所有 PDF 只在本机处理，不会上传网络；原始发票文件不会被修改。"""
+· 所有发票文件只在本机处理，不会上传网络；原始发票文件不会被修改。"""
+
+
+# 类型内部值始终为简体中文；翻译仅在显示层使用，不改变识别、排序和手动编辑所用的键。
+_EXPENSE_MESSAGES = {
+    # 简体中文: 繁体中文、英语、日语、韩语、俄语、西班牙语、法语、德语
+    '发票类型': ('發票類型', 'Category', '費目', '경비 유형', 'Категория', 'Categoría', 'Catégorie', 'Kategorie'),
+    '未分类': ('未分類', 'Unclassified', '未分類', '미분류', 'Без категории', 'Sin clasificar', 'Non classé', 'Unsortiert'),
+    '住宿': ('住宿', 'Lodging', '宿泊', '숙박', 'Проживание', 'Alojamiento', 'Hébergement', 'Unterkunft'),
+    '打车': ('計程車', 'Taxi', 'タクシー', '택시', 'Такси', 'Taxi', 'Taxi', 'Taxi'),
+    '加油': ('加油', 'Fuel', '給油', '주유', 'Топливо', 'Combustible', 'Carburant', 'Kraftstoff'),
+    '充电': ('充電', 'EV charging', '充電', '충전', 'Зарядка', 'Recarga', 'Recharge', 'Ladestrom'),
+    '火车票': ('火車票', 'Rail', '鉄道', '기차표', 'Поезд', 'Tren', 'Train', 'Bahn'),
+    '机票': ('機票', 'Airfare', '航空券', '항공권', 'Авиабилет', 'Vuelo', 'Avion', 'Flug'),
+    '停车': ('停車', 'Parking', '駐車場', '주차', 'Парковка', 'Aparcamiento', 'Parking', 'Parken'),
+    '路桥费': ('通行費', 'Tolls', '通行料', '통행료', 'Платная дорога', 'Peajes', 'Péages', 'Maut'),
+    '餐饮': ('餐飲', 'Meals', '飲食', '식비', 'Питание', 'Comidas', 'Repas', 'Verpflegung'),
+    '办公': ('辦公', 'Office', '事務用品', '사무용품', 'Канцтовары', 'Oficina', 'Bureau', 'Bürobedarf'),
+    '快递': ('快遞', 'Courier', '宅配便', '택배', 'Доставка', 'Mensajería', 'Livraison', 'Versand'),
+    '通讯': ('通訊', 'Telecom', '通信費', '통신비', 'Связь', 'Telefonía', 'Télécoms', 'Telefonie'),
+    '市内交通': ('市內交通', 'Local transit', '市内交通費', '대중교통', 'Транспорт', 'Transporte', 'Transports', 'Nahverkehr'),
+    '多类别': ('多類別', 'Mixed', '複数の費目', '복합', 'Смешанные', 'Mixta', 'Mixte', 'Gemischt'),
+    '其他': ('其他', 'Other', 'その他', '기타', 'Прочее', 'Otros', 'Autre', 'Sonstiges'),
+    '黑白打印': ('黑白列印', 'Black & white', '白黒印刷', '흑백 인쇄', 'Чёрно-белая печать', 'Blanco y negro', 'Noir et blanc', 'Schwarzweiß'),
+    '快速 (200 dpi)': ('快速 (200 dpi)', 'Fast (200 dpi)', '高速 (200 dpi)', '고속 (200 dpi)', 'Быстро (200 dpi)', 'Rápida (200 dpi)', 'Rapide (200 dpi)', 'Schnell (200 dpi)'),
+    '高清 (300 dpi)': ('高畫質 (300 dpi)', 'High quality (300 dpi)', '高画質 (300 dpi)', '고화질 (300 dpi)', 'Чётко (300 dpi)', 'Alta calidad (300 dpi)', 'Haute qualité (300 dpi)', 'Hohe Qualität (300 dpi)'),
+    '正在取消…': ('正在取消…', 'Cancelling…', 'キャンセル中…', '취소 중…', 'Отмена…', 'Cancelando…', 'Annulation…', 'Abbruch läuft…'),
+    '已取消打印': ('已取消列印', 'Printing cancelled', '印刷をキャンセルしました', '인쇄 취소됨', 'Печать отменена', 'Impresión cancelada', 'Impression annulée', 'Druck abgebrochen'),
+}
+for _key, _values in _EXPENSE_MESSAGES.items():
+    for _code, _value in zip(SUPPORTED_LANGUAGES[1:], _values):
+        (EN if _code == LANGUAGE_EN else TRANSLATIONS[_code])[_key] = _value
 
 
 def normalize_language(language):
@@ -631,12 +730,22 @@ def td(text):
     return result
 
 
+_PRINT_HELP = {
+    'zh': '发票类型按票面文字或文件名推测。双击可更正，按类型排序可集中打印。打印设置中可勾选黑白打印；快速模式为 200 dpi，细字或二维码建议选高清 300 dpi。',
+    'zh-TW': '發票類型依票面文字或檔名推測。按兩下可更正，依類型排序可集中列印。列印設定可選黑白列印；快速為 200 dpi，細字或 QR 碼建議選 300 dpi。',
+    'en': 'Categories are suggested from invoice text or file names. Double-click to correct, or sort by category. Print in black and white or use the printer default. Choose 200 dpi for speed or 300 dpi for fine print and QR codes.',
+    'ja': '費目は明細やファイル名から推定します。ダブルクリックで修正、費目で並べ替えができます。白黒印刷に対応。高速は 200 dpi、細かな文字や QR コードには 300 dpi を選択します。',
+    'ko': '내용이나 파일명에서 경비 유형을 추정합니다. 두 번 클릭하여 수정하거나 유형별로 정렬하세요. 흑백 인쇄를 선택할 수 있습니다. 빠른 인쇄는 200 dpi, 작은 글씨와 QR 코드는 300 dpi를 권장합니다.',
+    'ru': 'Категория определяется по тексту или имени файла. Двойной щелчок позволяет её исправить. Доступны сортировка по категории и чёрно-белая печать. Для скорости выберите 200 dpi, для мелкого текста и QR-кодов — 300 dpi.',
+    'es': 'La categoría se estima por el texto o el nombre del archivo. Haz doble clic para corregirla u ordena por categoría. Puedes imprimir en blanco y negro. Elige 200 dpi para mayor rapidez o 300 dpi para letra pequeña y códigos QR.',
+    'fr': 'La catégorie est déduite du texte ou du nom du fichier. Double-cliquez pour la corriger ou triez par catégorie. Impression en noir et blanc possible. Choisissez 200 dpi pour la rapidité ou 300 dpi pour les petits caractères et les QR codes.',
+    'de': 'Die Kategorie wird aus Text oder Dateiname abgeleitet. Per Doppelklick korrigieren oder nach Kategorie sortieren. Schwarzweißdruck ist optional. 200 dpi für schnellen Druck, 300 dpi für kleine Schrift und QR-Codes.',
+}
+
+
 def help_text():
-    if LANG == LANGUAGE_ZH:
-        return HELP_ZH
-    if LANG == LANGUAGE_EN:
-        return HELP_EN
-    return HELP_TEXTS.get(LANG, HELP_EN)
+    text = HELP_ZH if LANG == LANGUAGE_ZH else HELP_TEXTS.get(LANG, HELP_EN)
+    return text + '\n\n' + _PRINT_HELP.get(LANG, _PRINT_HELP['en'])
 
 
 def translate_widgets(root):
